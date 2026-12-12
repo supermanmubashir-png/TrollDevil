@@ -614,7 +614,7 @@
       state.goal={x:875,y:410,w:42,h:60,visible:true,moved:false};
       state.player={x:55,y:420,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:.8,wasGround:false};
       state.checkpoint=null; state.fakeCheckpoint=(!state.devMode&&config.fakeCheckpoint)?{x:600,y:385,triggered:false}:null;
-      state.gravityFlip=0; state.gravityTripped=false; state.reverseWasActive=false; state.levelClock=0; state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
+      state.gravityFlip=0; state.gravityTripped=false; state.reverseWasActive=false; state.realityWarped=false; state.levelClock=0; state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
       state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
       $('game').focus?.(); updateHud();
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
@@ -807,7 +807,7 @@
       for(let i=0;i<count;i++) state.particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.8)*5,life:.5+Math.random()*.5,color,size:2+Math.random()*4});
     }
     function overlaps(a,b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
-    function update(dt) {
+    function pWarp(){const p=state.player;p.x=Math.max(40,Math.min(W-p.w-40,W-p.x-p.w));p.vx=0;showToast('REALITY REARRANGED YOUR POSITION.',1100);setNarrator('fake','You were here. Now you are over there.');makeParticles(p.x+14,p.y+16,'#c18cff',14);}\n    function update(dt) {
       if(state.screen!=='game'||state.paused) return;
       if(state.endingPortal){updateEndingPortal(dt);return;}
       if(state.bossPhase) { updateBoss(dt); return; }
@@ -830,7 +830,7 @@
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
       for(const plat of (state.devMode?[]:state.platforms)) {
-        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }
+        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.maze&&plat.y<460&&plat.type!=='moving'&&plat.type!=='invisible') plat.x=plat.baseX+Math.sin(state.levelClock*1.15+plat.phase)*18;
         if(config.trick===8&&plat.type!=='moving'){if(plat.baseY==null)plat.baseY=plat.y;plat.y=plat.baseY+Math.sin(state.levelClock*2.2+plat.phase)*5;}
         if(plat.type==='fake' && plat.collapsing>0) { plat.collapsing-=dt; if(plat.collapsing<=0) plat.gone=true; }
         if(plat.gone) continue;
