@@ -1,7 +1,7 @@
 {
   "name": "TROLL DEVIL",
   "short_name": "Troll Devil",
-  "description": "A 100-level pixel-art troll platformer followed by two boss fights.",
+  "description": "A 100-level pixel-art troll platformer with a final regeneration boss fight.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
