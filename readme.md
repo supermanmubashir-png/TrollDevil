@@ -1,14 +1,14 @@
 # TROLL DEVIL
 
-A self-contained 2D pixel-style troll platform game made with vanilla HTML, CSS and JavaScript. It includes 55 levels, a mischievous menu, fake loading cycles, a troll narrator, mobile controls and local progress saving.
+A self-contained 2D pixel-art troll platform game made with vanilla HTML, CSS and JavaScript. It includes 100 levels across five worlds, a Start button that dodges ten attempts on desktop and mobile, a fake looping loading screen, a troll narrator, surprise traps, a full game-completed screen, responsive controls and local progress saving.
 
 ## Files
 
 - `index.html` — game, styling and gameplay code
 - `manifest.json` — installable PWA settings
-- `sw.js` — offline caching
+- `sw.js` — offline caching, including the app icon
 - `readme.md` — this file
-- `icon.png` — optional app icon asset; add your own 192×192 PNG in the same folder (it is referenced by the HTML and manifest but is not included here)
+- `icon.png` — 192×192 pixel-art app icon
 
 ## Play
 
@@ -22,4 +22,4 @@ Open `index.html` in a modern browser. For PWA installation and offline caching,
 - Restart: `R` or the Restart button
 - Mobile: use the on-screen left, right and jump buttons
 
-Progress is saved locally in the browser. No account, network connection, external library or remote asset is required for gameplay.
+Progress is saved locally in the browser. No account, external library or remote asset is required for gameplay.
