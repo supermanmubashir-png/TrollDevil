@@ -1,16 +1,19 @@
 # TROLL DEVIL
 
-A self-contained 2D pixel-art troll platformer made with vanilla HTML, CSS and JavaScript. Clear 100 troll levels across five worlds, defeat the first boss, then face the deliberately unbeatable second boss.
+A self-contained 2D pixel-art troll platformer made with vanilla HTML, CSS and JavaScript.
 
 ## Features
 
 - 100 platforming levels across five worlds
 - Start button dodges ten attempts before giving in
-- Fake loading screen, narrator taunts and surprise traps
+- Fake looping loading screen and troll narrator
+- Eight selectable evil themes: Inferno, Toxic Waste, Frostbite, The Void, Blood Moon, Neon Night, Deep Abyss and Cursed Gold
+- Secret code panel: enter `hack1879` to unlock all 100 levels on this device
+- Evil traps: pulsing lasers, chasing spike creatures, hidden shadow spikes, reversed controls, fake exits, fake floors and moving doors
 - First boss: The False King, with five stomp hits to defeat
 - Second boss: The Impossible Devil, with instant regeneration and no victory condition
-- Landscape-only presentation on mobile and desktop, with a rotate-device prompt in portrait
-- Desktop keyboard controls and mobile touch controls
+- Full-screen landscape layout on desktop and mobile; portrait displays a rotate-device prompt
+- Touch controls for touch devices and keyboard controls for desktop
 - Locally saved progress and offline PWA caching
 
 ## Files
@@ -34,4 +37,4 @@ Open `index.html` in a modern browser. For PWA installation and offline caching,
 - Mobile: use the on-screen left, right and jump buttons
 - Rotate the device to landscape; portrait mode shows a rotation prompt
 
-Progress is saved locally in the browser. No account, external library or remote asset is required for gameplay.
+Progress and theme choice are saved locally in the browser. No account, external library or remote asset is required for gameplay.
