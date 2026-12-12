@@ -380,7 +380,19 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     const TOTAL_LEVELS = 100;
-    const WORLD_NAMES = ['THE EASY LIE', 'SPIKE GARDEN', 'WOBBLY RUINS', 'BACKWARDS LAND', 'DEVIL\'S BASEMENT'];
+    const SYSTEMS = [
+      {name:'HAUNTED RUINS',theme:'Haunted Purple',game:{sky:'#171329',far:'#38274e',ground:'#58406f',top:'#b48bd0',accent:'#d49cff'},tricks:['Fake Wall','Invisible Bridge','Moving Tombstone','False Safe Zone','Vanishing Bridge','Gravity Chamber','Fake Checkpoint','Crawling Spikes','Rotating Ruins','Fake Exit']},
+      {name:'GLITCH DIMENSION',theme:'Neon Glitch',game:{sky:'#071b2c',far:'#123d5b',ground:'#17627a',top:'#62e9e7',accent:'#ff59d6'},tricks:['Reversed Controls','Delayed Jump','Fake Jump Prompt','Inverted Route','Slippery Floor','Fake Pause Signal','Shifting Controls','Screen Glitch','False Loading Gate','Teleporting Exit']},
+      {name:'SHADOW FOREST',theme:'Shadow Green',game:{sky:'#071a16',far:'#153d2c',ground:'#285b3c',top:'#86c76c',accent:'#b9ff68'},tricks:['Invisible Stalker','Copycat Shadow','Split Stalker','Teleport Snare','Fake Defeat','Hidden Hunter','Treasure Guardian','Shadow Ambush','False Friend','Decoy Monster']},
+      {name:'TRAP DUNGEON',theme:'Dungeon Ember',game:{sky:'#241018',far:'#54202b',ground:'#79323a',top:'#e17b56',accent:'#ffb45d'},tricks:['Delayed Spikes','Falling Ceiling','Fake Treasure Chest','Decoy Chest','Collapsing Bridge','Hidden Floor Trap','Laser Curtain','False Safe Platform','Falling Blocks','Trapdoor Floor']},
+      {name:'CURSED KINGDOM',theme:'Cursed Gold',game:{sky:'#211607',far:'#59401a',ground:'#80602a',top:'#e0bd65',accent:'#ffe27b'},tricks:['Fake Achievement','Fake Level Clear','Fake Boss Health','Fake Reward','Fake Game Over','Fake Credits','Fake Final Door','Fake Secret Level','Fake Treasure','Fake 100 Percent']},
+      {name:'DEVIL’S ARENA',theme:'Demon Crimson',game:{sky:'#260812',far:'#5c1427',ground:'#85233b',top:'#e35c69',accent:'#ff9c64'},tricks:['Triple Decoys','Regenerating Traps','Blinking Threat','Moving Shield Wall','Fake Damage Popup','Teleporting Hazard','Shadow Volley','Shrinking Safe Zone','Shielded Passage','False Defeat']},
+      {name:'DISASTER WORLD',theme:'Storm Blue',game:{sky:'#07172b',far:'#163c66',ground:'#285b85',top:'#83c9e8',accent:'#a9efff'},tricks:['Meteor Shower','Rising Hazard','Flood Pulse','Blackout','Moving Terrain','Dense Fog','Wind Gusts','Falling Meteor Platforms','Earthquake','Gravity Storm']},
+      {name:'ENDLESS MAZE',theme:'Maze Orange',game:{sky:'#241307',far:'#593016',ground:'#814523',top:'#e49b4e',accent:'#ffd16a'},tricks:['Shifting Layout','False Level Number','Backward Route','Repeating Trap Room','Incomplete Finish','Fake Shortcut','Moving Finish Line','Warping Checkpoint','Decoy Guardian','Bonus Trap']},
+      {name:'REALITY BREAKER',theme:'Distorted Rainbow',game:{sky:'#160c29',far:'#3a205c',ground:'#624079',top:'#c08be8',accent:'#ff76d6'},tricks:['Fake Update Alert','Fake Developer Note','Return Door','Treasure Maze','Disappearing Exit','Fake Code Hint','Victory Imitation','Darkness Trial','Room Rearrangement','Surprise Gauntlet']},
+      {name:'ABSOLUTE EVIL',theme:'Ultimate Black & Red',game:{sky:'#09070e',far:'#35101d',ground:'#5b182b',top:'#c33e52',accent:'#ff425f'},tricks:['No Safe Corner','Accelerated Enemies','Double Trap Cycle','Random Arena Hazard','Limited Safe Windows','Complex Orb Pattern','Shifting Arena','Trap Combination','Secret Trial','The Final Deception']}
+    ];
+    const WORLD_NAMES = SYSTEMS.map(s=>s.name);
     const PALETTES = [
       {sky:'#24223a', far:'#38314d', ground:'#5c526b', top:'#b0a0a9', accent:'#ff6575'},
       {sky:'#242239', far:'#493044', ground:'#78445a', top:'#e28a8a', accent:'#ffbd68'},
@@ -398,7 +410,7 @@
       abyss:{label:'DEEP ABYSS',bg:'#061416',panel:'#102326',panel2:'#183539',line:'#2c6264',text:'#e5ffff',muted:'#9dbfc0',red:'#46e0d1',gold:'#b7fff4',mint:'#63f5d3',game:{sky:'#08252c',far:'#154751',ground:'#23636b',top:'#65b9b4',accent:'#42f0df'}},
       gold:{label:'CURSED GOLD',bg:'#181208',panel:'#282011',panel2:'#3b2d17',line:'#78602b',text:'#fff5d5',muted:'#d4c093',red:'#ffbd42',gold:'#fff0a6',mint:'#b8e88b',game:{sky:'#2c1c0c',far:'#64451b',ground:'#80602a',top:'#e0bd65',accent:'#ffcf55'}}
     };
-    function activeGamePalette() { return (THEMES[state.theme]||THEMES.inferno).game; }
+    function activeGamePalette() { return (SYSTEMS[state.world]||SYSTEMS[0]).game; }
     const LOAD_MESSAGES = ['Counting pixels...', 'Negotiating with the floor...', 'Hiding the safe platforms...', 'Making the exit suspicious...', 'Almost definitely loading...', 'Adding one more trap...', 'Why are you still watching?'];
     const TAUNTS = {
       start:['That button has places to be.','You almost caught it. Almost.','The button is shy. Keep chasing.','Fine. You may play. I suppose.'],
@@ -430,33 +442,48 @@
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
     function levelConfig(n) {
-      const world = Math.floor((n-1)/20);
-      const local = (n-1)%20;
-      const difficulty = n / TOTAL_LEVELS;
-      const p = [
+      const world=Math.min(9,Math.floor((n-1)/10));
+      const local=(n-1)%10;
+      const trick=local;
+      const difficulty=n/TOTAL_LEVELS;
+      const p=[
         {x:0,y:470,w:205,h:70,type:'solid'},
-        {x:270,y:415,w:125,h:22,type:'solid'},
-        {x:465,y:365,w:125,h:22,type: local>4 && n%3===0 ? 'fake':'solid'},
-        {x:660,y:415,w:120,h:22,type: local>2 && n%4===0 ? 'moving':'solid'},
+        {x:270,y:415,w:125,h:22,type:trick===4?'fake':'solid'},
+        {x:465,y:365,w:125,h:22,type:trick===2||n%3===0?'moving':'solid'},
+        {x:660,y:415,w:120,h:22,type:trick===8?'moving':'solid'},
         {x:810,y:470,w:150,h:70,type:'solid'}
       ];
-      // Every level gets a slightly different bridge arrangement, with predictable landing zones.
-      const shift = (local%4)*7;
-      p[1].x += shift; p[2].x -= shift/2; p[3].x += shift/3;
-      const h = [];
-      const count = Math.min(7, Math.floor(local/2) + Math.floor(world/1.2));
-      for (let i=0;i<count;i++) {
-        const x = 205 + i*(560/Math.max(1,count)) + rand(n*17+i)*26;
-        const y = (i%2===0 ? 452 : 397) - (world>1 ? rand(n+i)*12 : 0);
-        h.push({x, y, w:22 + rand(n+i*9)*13, h:18, type:(i===count-1 && n%5===0)?'sneaky':'spike', active:true, timer:0});
+      const shift=(local%4)*7+world*1.4;
+      p[1].x+=shift;p[2].x-=shift/2;p[3].x+=shift/3;
+      if(trick===1) p.splice(2,0,{x:440,y:315,w:105,h:15,type:'invisible',hidden:true});
+      if(trick===4||trick===9) p[2].type='fake';
+      if(trick===8) p[1].w=105;
+      const h=[];
+      const count=Math.min(8,Math.floor(local/1.35)+Math.floor(world/1.1));
+      for(let i=0;i<count;i++){
+        const x=205+i*(560/Math.max(1,count))+rand(n*17+i)*26;
+        const y=(i%2===0?452:397)-(world>1?rand(n+i)*18:0);
+        h.push({x,y,w:22+rand(n+i*9)*13,h:18,type:(i===count-1&&n%5===0)?'sneaky':'spike',active:true,timer:0,moving:world>=6&&i===0,baseX:x,phase:rand(n+i)*6});
       }
-      if (n%4===0) h.push({x:540,y:325,w:30,h:22,type:'ceiling',active:true,timer:0});
-      if (n%6===0) h.push({x:425,y:447,w:34,h:23,type:'pop',active:false,timer:0});
-      if (n%8===0) h.push({x:730,y:447,w:36,h:23,type:'pop',active:false,timer:0});
-      if (n%5===0) h.push({x:330+rand(n+4)*170,y:335,w:145,h:9,type:'laser',active:false,timer:rand(n+8)*2.4});
-      if (n%11===0) h.push({x:610,y:438,w:28,h:25,type:'chaser',active:false,timer:0});
-      if (n%13===0) h.push({x:645,y:450,w:34,h:20,type:'shadow',active:false,timer:0});
-      return {world,local,difficulty,platforms:p,hazards:h,doorMoves:n%2===0,reverseZone:n%9===0,reverseControls:n%10===0,lowGravity:n%7===0,fakeCheckpoint:n%7===0,fakeExit:n%6===0};
+      if(n%4===0||trick===1)h.push({x:540,y:325,w:30,h:22,type:'ceiling',active:true,timer:0});
+      if(n%6===0||trick===3)h.push({x:425,y:447,w:34,h:23,type:'pop',active:false,timer:0});
+      if(n%8===0||trick===7)h.push({x:730,y:447,w:36,h:23,type:'pop',active:false,timer:0});
+      if(n%5===0||world===1)h.push({x:330+rand(n+4)*170,y:335,w:145,h:9,type:'laser',active:false,timer:rand(n+8)*2.4});
+      if(n%11===0||world===2||world===5)h.push({x:610,y:438,w:28,h:25,type:'chaser',active:false,timer:0});
+      if(n%13===0||world===2||world===5)h.push({x:645,y:450,w:34,h:20,type:'shadow',active:false,timer:0});
+      if(trick===0)h.push({x:505,y:350,w:22,h:120,type:'wall',active:true,timer:0});
+      if(trick===3)h.push({x:560,y:447,w:38,h:22,type:'decoy',active:false,timer:0});
+      if(trick===5)h.push({x:470,y:0,w:24,h:470,type:'gravityMark',active:false,timer:0});
+      if(trick===7)h.push({x:560,y:440,w:54,h:24,type:'spike',active:true,timer:0,moving:true,baseX:560,phase:rand(n)*6});
+      if(world>=6)h.push({x:180+rand(n+30)*600,y:-35,w:20+world*1.5,h:25,type:'meteor',active:true,timer:0,vy:2.2+world*.25});
+      if(world>=8&&n%2===0)h.push({x:300,y:445,w:28,h:22,type:'chaser',active:false,timer:0});
+      return {
+        world,local,difficulty,trick,trickName:SYSTEMS[world].tricks[local],platforms:p,hazards:h,
+        doorMoves:n%2===0||trick===9,reverseZone:n%9===0||trick===5,
+        reverseControls:n%10===0||world===1,lowGravity:n%7===0||trick===5,
+        fakeCheckpoint:n%7===0||trick===6,fakeExit:n%6===0||trick===9,
+        disaster:world===6,maze:world===7,reality:world===8,absolute:world===9
+      };
     }
     let config = levelConfig(1);
 
@@ -495,7 +522,7 @@
       updateHud();
     }
     function updateHud() {
-      $('worldLabel').textContent=state.bossPhase ? 'BOSS '+state.bossPhase : String(Math.floor((state.level-1)/20)+1);
+      $('worldLabel').textContent=state.bossPhase ? 'BOSS '+state.bossPhase : String(Math.floor((state.level-1)/10)+1);
       $('levelLabel').textContent=String(state.level).padStart(2,'0');
       $('deathLabel').textContent=String(state.deaths);
       $('bestLabel').textContent=String(state.best).padStart(2,'0');
@@ -581,7 +608,7 @@
     function resetLevel(n) {
       state.bossPhase=0; state.bossProjectiles=[]; state.bossTransitionTimer=0; state.bossHp=0; state.bossMaxHp=0;
       state.level=n; config=levelConfig(n); state.world=config.world;
-      state.platforms=config.platforms.map(p=>({...p,baseX:p.x,phase:rand(n+p.x)*6,collapsing:0}));
+      state.platforms=config.platforms.map(p=>({...p,baseX:p.x,baseY:p.y,phase:rand(n+p.x)*6,collapsing:0}));
       state.hazards=state.devMode?[]:config.hazards.map(h=>({...h}));
       if(state.devMode){state.platforms.forEach(pl=>{pl.type='solid';});config={...config,doorMoves:false,reverseZone:false,reverseControls:false,lowGravity:false,fakeCheckpoint:false,fakeExit:false};}
       state.goal={x:875,y:410,w:42,h:60,visible:true,moved:false};
@@ -591,7 +618,7 @@
       state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
       $('game').focus?.(); updateHud();
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
-      setNarrator('progress', n===1?'Welcome to level one. It is definitely the easiest.':'Level '+n+'. I made this one especially unfair.');
+      setNarrator('progress', n%10===1?'WELCOME TO '+SYSTEMS[config.world].name+' — THEME: '+SYSTEMS[config.world].theme+'.':'LEVEL '+n+' · '+config.trickName+'. I made this one especially unfair.');\n      if(n%10===1) showToast('SYSTEM '+(config.world+1)+'/10: '+SYSTEMS[config.world].name+' · '+SYSTEMS[config.world].theme,2200);\n      else showToast('NEW TROLL: '+config.trickName.toUpperCase(),1300);
       beep(520,.08);
     }
     function requestLandscape() {
@@ -658,7 +685,7 @@
 
     function startBossFight() {
       requestLandscape(); closeModal();
-      state.bossPhase=1; state.level=TOTAL_LEVELS; state.world=4; config=levelConfig(TOTAL_LEVELS);
+      state.bossPhase=1; state.level=TOTAL_LEVELS; state.world=9; config=levelConfig(TOTAL_LEVELS);
       state.bossW=150; state.bossH=170; state.bossOriginX=770; state.bossX=770; state.bossY=270;
       state.bossMaxHp=10; state.bossHp=10; state.bossAttackTimer=1.1; state.bossShield=true; state.bossShieldPhase=0;state.playerShieldTime=0;state.playerShieldCooldown=0;state.shadowTimer=2.8;state.shadowProjectiles=[];state.arenaTime=0;state.fakeChest={x:250,y:420,triggered:false};state.fakeDoor={x:470,y:305,triggered:false};state.endingPortal=false;
       state.bossProjectiles=[]; state.bossArrows=[]; state.bossOrbs=[
@@ -786,7 +813,7 @@
       if(state.fakeWin) { state.fakeWinTimer-=dt; if(state.fakeWinTimer<=0) { state.fakeWin=false; setNarrator('win','JUST KIDDING. The level is not over.'); showToast('JUST KIDDING.',900); } return; }
       const p=state.player; const prevX=p.x, prevY=p.y, prevBottom=p.y+p.h;
       let move=(state.keys.right?1:0)-(state.keys.left?1:0);
-      const speed=config.lowGravity?3.0:3.8;
+      const speed=config.lowGravity?3.0:(config.slippery?4.8:3.8);
       const reverseNow=!!config.reverseControls && Math.floor(state.levelClock/4.5)%2===1;
       if(reverseNow) move=-move;
       if(reverseNow && !state.reverseWasActive) { setNarrator('fake','CONTROLS REVERSED. Your fingers are now the enemy.'); showToast('LEFT IS RIGHT. RIGHT IS LEFT.',1100); }
@@ -801,7 +828,7 @@
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
       for(const plat of (state.devMode?[]:state.platforms)) {
-        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*1.65+plat.phase)*42; }
+        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.trick===8&&plat.type!=='moving') plat.y=plat.baseY??(plat.baseY=plat.y)+Math.sin(state.levelClock*2.2+plat.phase)*5;
         if(plat.type==='fake' && plat.collapsing>0) { plat.collapsing-=dt; if(plat.collapsing<=0) plat.gone=true; }
         if(plat.gone) continue;
         const rect={x:plat.x,y:plat.y,w:plat.w,h:plat.h};
@@ -818,14 +845,14 @@
       if(!state.devMode&&(p.y>H+35 || p.y<-100)) { die('fall'); return; }
       // Triggered pop-up traps and sneaky spikes.
       for(const h of state.hazards) {
-        if(h.type==='pop' && !h.active && Math.abs((p.x+p.w/2)-(h.x+h.w/2))<62) { h.timer+=dt; if(h.timer>.35) {h.active=true;makeParticles(h.x,h.y,'#ff6879',7);setNarrator('fake','The floor has a little surprise for you.');} }
+        if(h.type==='meteor'){h.y+=h.vy*(1+config.world*.08);if(h.y>H+30){h.y=-35;h.x=100+rand(state.levelClock+h.x)*720;} }\n        if(h.moving){h.x=h.baseX+Math.sin(state.levelClock*2.5+h.phase)*85;}\n        if(h.type==='decoy'&&!h.active&&p.x>h.x-75){h.active=true;showToast('THAT CHEST WAS A TRAP!',1000);setNarrator('fake','The treasure had other plans.');}\n        if(h.type==='pop' && !h.active && Math.abs((p.x+p.w/2)-(h.x+h.w/2))<62) { h.timer+=dt; if(h.timer>.35) {h.active=true;makeParticles(h.x,h.y,'#ff6879',7);setNarrator('fake','The floor has a little surprise for you.');} }
         if(h.type==='sneaky' && !h.active && p.x>h.x-55) { h.active=true; setNarrator('fake','That spike was hiding. Like a professional.'); }
         if(h.type==='shadow' && !h.active && p.x>h.x-42) { h.active=true; setNarrator('fake','You walked right into the shadow. Impressive.'); }
-        if(h.type==='ceiling' && Math.abs(p.x-h.x)<70) h.active=true;
+        if(h.type==='ceiling' && Math.abs(p.x-h.x)<70) h.active=true;\n        if(h.type==='gravityMark'&&p.x>h.x-30&&!h.active){h.active=true;state.gravityFlip=.65;p.vy=-8;showToast('GRAVITY HAS LEFT THE CHAT.',1000);}
         if(h.type==='laser') { h.timer+=dt; h.active=(h.timer%2.4)<1.15; }
         if(h.type==='chaser' && !h.active && p.x>h.x-240) { h.active=true; setNarrator('fake','That little thing is following you. RUN.'); }
         if(h.type==='chaser' && h.active) h.x+=Math.sign((p.x+p.w/2)-(h.x+h.w/2))*1.15;
-        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling'||h.type==='shadow'||h.type==='laser'||h.type==='chaser') {
+        if(h.type==='wall'&&overlaps(p,h)){if(prevX+p.w<=h.x+8)p.x=h.x-p.w;else if(prevX>=h.x+h.w-8)p.x=h.x+h.w;}\n        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling'||h.type==='shadow'||h.type==='laser'||h.type==='chaser'||h.type==='decoy'||h.type==='meteor') {
           if(h.active && overlaps(p,{x:h.x+2,y:h.y+2,w:h.w-4,h:h.h-2})) { die(h.type==='laser'?'laser':h.type==='chaser'?'chaser':'spikes'); return; }
         }
       }
@@ -866,7 +893,7 @@
       for(let i=0;i<4;i++){const x=100+i*245,y=130+(i%2)*75;ctx.fillStyle='#ff627033';ctx.fillRect(x,y,8,3);ctx.fillRect(x+13,y,8,3);}
     }
     function drawPlatform(p) {
-      if(p.gone) return;
+      if(p.gone||p.hidden) return;
       const pal=activeGamePalette();
       const fade=p.collapsing>0?Math.max(.25,p.collapsing/.28):1;
       ctx.globalAlpha=fade;
@@ -891,7 +918,7 @@
       } else if(h.type==='shadow') {
         ctx.fillStyle='#120d1b';
         for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+6,h.y);ctx.lineTo(x+12,h.y+h.h);ctx.fill();}
-      } else if(h.type==='ceiling') {
+      } else if(h.type==='meteor') {\n        ctx.save();ctx.shadowColor='#ff8b43';ctx.shadowBlur=16;ctx.fillStyle='#ff713d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe6a1';ctx.fillRect(h.x+5,h.y+4,5,7);ctx.restore();\n      } else if(h.type==='wall') {\n        ctx.fillStyle='#130e20';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#c18cff';ctx.fillRect(h.x+5,h.y+8,4,h.h-16);\n      } else if(h.type==='decoy') {\n        ctx.fillStyle='#b47a2d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe18a';ctx.fillRect(h.x+8,h.y+4,h.w-16,5);\n      } else if(h.type==='ceiling') {
         ctx.fillStyle='#e7d6e4';for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y);ctx.lineTo(x+6,h.y+h.h);ctx.lineTo(x+12,h.y);ctx.fill();}
       } else {
         ctx.fillStyle=h.type==='pop'?'#ff8a73':pal.accent;
@@ -962,7 +989,7 @@
       ctx.fillStyle='#0008';ctx.fillRect(12,12,196,34);ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';
       ctx.fillText(state.bossPhase?'BOSS ROUND':'LEVEL '+String(state.level).padStart(2,'0'),22,34);
       ctx.fillStyle='#ffffff99';ctx.font='10px Courier New';
-      ctx.fillText(state.bossPhase?'THE REGENERATION DEVIL':(state.devMode?'DEVIL FREE MODE':WORLD_NAMES[config.world]),218,33);
+      ctx.fillText(state.bossPhase?'THE REGENERATION DEVIL':(state.devMode?'DEVIL FREE MODE':WORLD_NAMES[config.world]+' · '+(SYSTEMS[config.world]?.theme||'')),218,33);
       if(state.devMode&&!state.bossPhase&&state.screen==='game'){ctx.fillStyle='#65ffe0';ctx.font='bold 12px Courier New';ctx.fillText('FLIGHT MODE · NO TROLLS',22,52);}
       if(state.endingPortal){ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';ctx.textAlign='center';ctx.fillText('THE DEVIL HAS FALLEN — ENTER THE PORTAL',W/2,90);ctx.textAlign='left';}
       if(state.paused){ctx.fillStyle='#090910c9';ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffca67';ctx.font='bold 46px Courier New';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2);ctx.font='14px Courier New';ctx.fillStyle='#fff';ctx.fillText('Press P / ESC or RESUME',W/2,H/2+32);ctx.textAlign='left';}
