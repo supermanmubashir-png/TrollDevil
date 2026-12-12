@@ -122,6 +122,9 @@
     .touch-btn { display:grid; place-items:center; width:clamp(42px,6vw,62px); height:clamp(42px,7vh,58px); border:1px solid #8e83a7; border-radius:12px; background:#211e32eF; box-shadow:0 3px 0 #090910, inset 0 0 15px #ffffff0b; font-size:clamp(17px,2vw,23px); font-weight:900; touch-action:none; user-select:none; -webkit-user-select:none; }
     .touch-btn:active, .tool-btn:active { transform:translateY(2px); filter:brightness(1.35); }
     .touch-btn.jump { width:clamp(56px,7vw,76px); color:var(--gold); font-size:clamp(10px,1.4vw,13px); }
+    .touch-btn.shield-btn { width:clamp(72px,8vw,94px); color:#83eaff; font-size:clamp(9px,1.1vw,12px); border-color:#55c9ed; }.touch-btn.shield-btn.active { background:#075b78; box-shadow:0 0 22px #42d9ff99; }.touch-btn.shield-btn.cooldown { opacity:.55; filter:grayscale(.7); }
+    .credits-screen { z-index:12; overflow:hidden; padding:0; background:#03040a; }.credits-sky { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse at 50% 72%,#283b55 0,#101b32 35%,#03040a 78%); }.credits-sky:after { content:""; position:absolute; inset:0; opacity:.5; background-image:radial-gradient(#fff 1px,transparent 1.5px); background-size:53px 47px; }
+    .credits-scroll { position:absolute; z-index:1; top:100%; left:0; right:0; padding:0 20px 30px; color:#f6e9c9; text-align:center; line-height:1.8; animation:creditsRise 48s linear forwards; text-shadow:0 2px 8px #000; }.credits-scroll h1 { color:#ff647a; font-size:clamp(36px,8vw,76px); }.credits-scroll h2 { color:#ffce79; font-size:clamp(23px,5vw,42px); }.credits-scroll p { font-size:clamp(12px,2vw,17px); }.credits-small,.credits-heading { color:#7de9bd; letter-spacing:3px; }.credits-gap { margin-top:55px !important; }.credits-final { color:#fff; font-size:clamp(18px,4vw,30px) !important; }.credits-actions { position:absolute; z-index:3; left:0; right:0; bottom:12px; display:flex; justify-content:center; gap:10px; }@keyframes creditsRise { from {transform:translateY(0)} to {transform:translateY(-190%)} }
     .touch-btn.down { width:clamp(40px,5vw,54px); font-size:16px; }
     .touch-btn.shoot { width:clamp(62px,7vw,82px); color:#ffbd65; font-size:clamp(10px,1.3vw,13px); }
     .game-tools { flex-wrap:nowrap; max-width:min(56vw,650px); }
@@ -308,7 +311,8 @@
           </div>
         </section>
 
-        <section class="screen hidden" id="bossWinScreen"><div class="menu-card"><div class="eyebrow">THE DEVIL HAS FALLEN</div><div class="game-title">BOSS<br>DEFEATED</div><p class="subtitle">Every regeneration orb destroyed. Every arrow counted. You won.</p><div class="menu-links"><button class="primary" id="bossWinMenu" type="button">MAIN MENU</button><button class="menu-link" id="bossWinReplay" type="button">FIGHT AGAIN</button></div></div></section>
+        <section class="screen hidden" id="bossWinScreen"><div class="menu-card"><div class="eyebrow">THE DEVIL HAS FALLEN</div><div class="game-title">BOSS<br>DEFEATED</div><p class="subtitle">The arena is quiet. Something is opening behind the throne...</p><p class="complete-stats">WALK THROUGH THE NEW ENTRANCE TO REACH THE END.</p></div></section>
+        <section class="screen hidden credits-screen" id="creditsScreen" aria-label="Game ending credits"><div class="credits-sky"><div class="credits-scroll"><div class="credits-small">THE FINAL CHAPTER</div><h1>TROLL DEVIL</h1><h2>THE END</h2><p class="credits-gap">A journey through 100 levels<br>and one very stubborn Devil.</p><p class="credits-heading">CREATED BY</p><h2>MUBASHIR</h2><p class="credits-heading">GAME DESIGN & DEVELOPMENT</p><p>Mubashir</p><p class="credits-heading">LEVEL DESIGN</p><p>The Troll Devil Team</p><p class="credits-heading">SPECIAL THANKS</p><p>To everyone who played,<br>tried again, and never gave up.</p><p class="credits-gap credits-final">THANK YOU FOR PLAYING.</p><p>Some doors should never have been opened...</p><h2>THE END</h2></div></div><div class="credits-actions"><button class="primary" id="creditsReplay" type="button">PLAY AGAIN</button><button class="menu-link" id="creditsMenu" type="button">MAIN MENU</button></div></section>
 
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -349,6 +353,7 @@
       <div class="dock-side dock-left" aria-label="Movement controls">
         <button class="touch-btn move-btn" data-key="left" type="button" aria-label="Move left">◀</button>
         <button class="touch-btn move-btn" data-key="right" type="button" aria-label="Move right">▶</button>
+        <button class="touch-btn shield-btn" id="playerShieldButton" type="button" aria-label="Activate player shield">🛡 SHIELD</button>
       </div>
       <nav class="game-tools" aria-label="Game options">
         <button class="tool-btn" id="levelsTop" type="button">LEVELS</button>
@@ -419,7 +424,8 @@
       reverseWasActive:false, lastEvilEvent:0,
       bossPhase:0, bossHp:0, bossMaxHp:0, bossX:760, bossY:300, bossW:120, bossH:130,
       bossAttackTimer:0, bossProjectiles:[], bossHitCooldown:0, bossTransitionTimer:0,
-      bossFlash:0, bossOriginX:760, bossOrbs:[], bossArrows:[], bossDefeated:false, bowCooldown:0, devMode:false
+      bossFlash:0, bossOriginX:760, bossOrbs:[], bossArrows:[], bossDefeated:false, bowCooldown:0, devMode:false,
+      playerShieldTime:0, playerShieldCooldown:0, bossShield:true, bossShieldPhase:0, shadowTimer:2.8, shadowProjectiles:[], fakeChest:{x:250,y:420,triggered:false}, fakeDoor:{x:470,y:305,triggered:false}, endingPortal:false, portal:{x:835,y:345,w:70,h:125}, arenaTime:0
     };
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -654,7 +660,7 @@
       requestLandscape(); closeModal();
       state.bossPhase=1; state.level=TOTAL_LEVELS; state.world=4; config=levelConfig(TOTAL_LEVELS);
       state.bossW=150; state.bossH=170; state.bossOriginX=770; state.bossX=770; state.bossY=270;
-      state.bossMaxHp=10; state.bossHp=10; state.bossAttackTimer=1.1;
+      state.bossMaxHp=10; state.bossHp=10; state.bossAttackTimer=1.1; state.bossShield=true; state.bossShieldPhase=0;state.playerShieldTime=0;state.playerShieldCooldown=0;state.shadowTimer=2.8;state.shadowProjectiles=[];state.arenaTime=0;state.fakeChest={x:250,y:420,triggered:false};state.fakeDoor={x:470,y:305,triggered:false};state.endingPortal=false;
       state.bossProjectiles=[]; state.bossArrows=[]; state.bossOrbs=[
         {x:360,y:180,r:19,alive:true},{x:490,y:285,r:19,alive:true},
         {x:625,y:165,r:19,alive:true},{x:735,y:300,r:19,alive:true}
@@ -662,9 +668,9 @@
       state.bossFlash=0; state.bowCooldown=0; state.bossDefeated=false; state.levelClock=0;
       state.platforms=[
         {x:0,y:470,w:960,h:70,type:'solid',baseX:0,phase:0,collapsing:0},
-        {x:180,y:410,w:150,h:18,type:'solid',baseX:180,phase:0,collapsing:0},
-        {x:390,y:365,w:150,h:18,type:'solid',baseX:390,phase:0,collapsing:0},
-        {x:610,y:410,w:150,h:18,type:'solid',baseX:610,phase:0,collapsing:0}
+        {x:180,y:410,w:150,h:18,type:'solid',baseX:180,phase:0,collapsing:0,betrayal:true},
+        {x:390,y:365,w:150,h:18,type:'solid',baseX:390,phase:0,collapsing:0,betrayal:true},
+        {x:610,y:410,w:150,h:18,type:'solid',baseX:610,phase:0,collapsing:0,betrayal:true}
       ];
       state.hazards=[];state.particles=[];state.goal={x:900,y:400,w:40,h:60,visible:false,moved:false};
       state.player={x:70,y:436,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:1.2,wasGround:false};
@@ -696,8 +702,11 @@
       p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx));p.y+=p.vy;
       for(const plat of state.platforms)if(p.vy>=0&&prevBottom<=plat.y+9&&p.y+p.h>=plat.y&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){p.y=plat.y-p.h;p.vy=0;p.onGround=true;}
       if(p.y>H+35){die('fall');return;}
+      for(const plat of state.platforms){if(plat.collapsing>0){plat.collapsing-=dt;if(plat.collapsing<=0)plat.gone=true;}if(plat.betrayal&&!plat.used&&p.onGround&&Math.abs((p.y+p.h)-plat.y)<2&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){plat.used=true;plat.collapsing=.42;showToast('BETRAYAL PLATFORM!',850);}}
+      state.arenaTime+=dt;if(state.arenaTime>7){const unstable=state.platforms.find(q=>q.betrayal&&!q.used&&!q.gone);if(unstable&&Math.random()<.012){unstable.collapsing=.42;showToast('THE ARENA IS COLLAPSING!',850);}}
       state.bossX=state.bossOriginX+Math.sin(state.levelClock*.7)*24;
       if(p.invuln>0)p.invuln-=dt;if(state.bossFlash>0)state.bossFlash-=dt;if(state.bowCooldown>0)state.bowCooldown-=dt;
+      if(state.playerShieldTime>0)state.playerShieldTime=Math.max(0,state.playerShieldTime-dt);if(state.playerShieldCooldown>0)state.playerShieldCooldown=Math.max(0,state.playerShieldCooldown-dt);updatePlayerShieldButton();
       const left=state.bossOrbs.filter(o=>o.alive).length;
       if(state.bossAttackTimer>0)state.bossAttackTimer-=dt;
       if(state.bossAttackTimer<=0){
@@ -707,31 +716,35 @@
         if(!left&&Math.floor(state.levelClock)%4===0)for(const spread of [-.22,.22])state.bossProjectiles.push({x:state.bossX+8,y:state.bossY+state.bossH*.58,vx:dx/len*5.1,vy:(dy/len+spread)*4.4,w:20,h:17,life:3.5});
         state.bossAttackTimer=left?1.35:.92;
       }
-      for(const shot of state.bossProjectiles){shot.x+=shot.vx;shot.y+=shot.vy;shot.life-=dt;if(overlaps(p,{x:shot.x,y:shot.y,w:shot.w,h:shot.h})){die('boss');return;}}
+      state.shadowTimer-=dt;if(state.shadowTimer<=0){const sx=state.bossX-120,sy=state.bossY+80,dx=(p.x+p.w/2)-sx,dy=(p.y+p.h/2)-sy,len=Math.max(1,Math.hypot(dx,dy));state.shadowProjectiles.push({x:sx,y:sy,vx:dx/len*4.2,vy:dy/len*4.2,w:18,h:18,life:3});state.shadowTimer=4.8;}
+      for(const shot of state.shadowProjectiles){shot.x+=shot.vx;shot.y+=shot.vy;shot.life-=dt;if(overlaps(p,{x:shot.x,y:shot.y,w:shot.w,h:shot.h})&&state.playerShieldTime<=0){die('shadow');return;}}state.shadowProjectiles=state.shadowProjectiles.filter(q=>q.life>0&&q.x>-30&&q.x<W+30);
+      for(const shot of state.bossProjectiles){shot.x+=shot.vx;shot.y+=shot.vy;shot.life-=dt;if(overlaps(p,{x:shot.x,y:shot.y,w:shot.w,h:shot.h})&&state.playerShieldTime<=0){die('boss');return;}}
       state.bossProjectiles=state.bossProjectiles.filter(q=>q.life>0&&q.x>-40&&q.x<W+40&&q.y>-30&&q.y<H+30);
       for(const arrow of state.bossArrows){
         arrow.x+=arrow.vx;arrow.y+=arrow.vy;arrow.life-=dt;
         if(left){const orb=state.bossOrbs.find(o=>o.alive&&Math.hypot(arrow.x+arrow.w/2-o.x,arrow.y+arrow.h/2-o.y)<o.r+8);
           if(orb){orb.alive=false;arrow.life=0;makeParticles(orb.x,orb.y,'#65f5e2',18);showToast('REGENERATION ORB DESTROYED!',1000);beep(760,.1,'triangle');}
-        }else if(overlaps(arrow,{x:state.bossX+12,y:state.bossY+22,w:state.bossW-24,h:state.bossH-20})){
+        }else if(!state.bossShield&&overlaps(arrow,{x:state.bossX+12,y:state.bossY+22,w:state.bossW-24,h:state.bossH-20})){
           arrow.life=0;state.bossHp=Math.max(0,state.bossHp-1);state.bossFlash=.16;makeParticles(arrow.x,arrow.y,'#ffbd65',7);beep(300,.05,'square');
+          const thresholds=[7,5,2];if(thresholds.includes(state.bossHp)){state.bossShield=true;state.bossShieldPhase++;state.bossOrbs=[{x:360,y:180,r:19,alive:true},{x:490,y:285,r:19,alive:true},{x:625,y:165,r:19,alive:true},{x:735,y:300,r:19,alive:true}];state.bossAttackTimer=.55;showToast('SHIELD PHASE '+state.bossShieldPhase+' — FOUR ORBS RETURN!',1800);makeParticles(state.bossX+state.bossW/2,state.bossY+80,'#68e8ff',30);}
           if(state.bossHp===0){finishBossFight();return;}
         }
       }
       state.bossArrows=state.bossArrows.filter(a=>a.life>0&&a.x>-30&&a.x<W+30);
-      if(overlaps(p,{x:state.bossX+14,y:state.bossY+35,w:state.bossW-28,h:state.bossH-35})){die('boss');return;}
+      if(overlaps(p,{x:state.bossX+14,y:state.bossY+35,w:state.bossW-28,h:state.bossH-35})&&state.playerShieldTime<=0){die('boss');return;}
+      if(!state.fakeChest.triggered&&overlaps(p,{x:state.fakeChest.x,y:state.fakeChest.y-28,w:38,h:28})){state.fakeChest.triggered=true;state.bossProjectiles.push({x:state.fakeChest.x,y:state.fakeChest.y-20,vx:-4.8,vy:-4.5,w:24,h:22,life:2.4});showToast('FAKE HEALING CHEST! GOTCHA!',1400);makeParticles(state.fakeChest.x+18,state.fakeChest.y-15,'#ffcf68',18);}
+      if(!state.fakeDoor.triggered&&overlaps(p,{x:state.fakeDoor.x,y:state.fakeDoor.y,w:48,h:70})){state.fakeDoor.triggered=true;state.bossAttackTimer=.15;showToast('FAKE VICTORY DOOR — THE FIGHT CONTINUES!',1600);makeParticles(state.fakeDoor.x+24,state.fakeDoor.y+30,'#ff536b',22);}
       for(const part of state.particles){part.x+=part.vx;part.y+=part.vy;part.vy+=.12;part.life-=dt;}
       state.particles=state.particles.filter(a=>a.life>0);
       if(state.cameraShake>0)state.cameraShake=Math.max(0,state.cameraShake-dt*22);
       if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)$('toast').classList.remove('show');}
     }
 
-    function finishBossFight(){
-      state.bossProjectiles=[];state.bossArrows=[];state.bossPhase=0;state.bossDefeated=true;state.screen='bossWin';state.paused=false;$('mobileShoot').classList.add('hidden');
-      $('completeScreen').classList.add('hidden');$('menuScreen').classList.add('hidden');$('bossWinScreen').classList.remove('hidden');updateHud();
-      setNarrator('win','The Regeneration Devil is defeated. Every orb is gone. You actually won.');
-      showToast('THE FINAL BOSS HAS FALLEN!',2400);beep(880,.35,'triangle');
-    }
+    function finishBossFight(){state.bossProjectiles=[];state.shadowProjectiles=[];state.bossArrows=[];state.bossPhase=0;state.bossDefeated=true;state.endingPortal=true;state.screen='game';state.paused=false;state.levelClock=0;$('mobileShoot').classList.add('hidden');state.platforms=[{x:0,y:470,w:960,h:70,type:'solid',baseX:0,phase:0,collapsing:0}];state.player={x:95,y:436,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:0,wasGround:false};state.portal={x:835,y:345,w:70,h:125};$('completeScreen').classList.add('hidden');$('menuScreen').classList.add('hidden');$('bossWinScreen').classList.add('hidden');$('creditsScreen').classList.add('hidden');updateHud();setNarrator('win','The Regeneration Devil is defeated. A final entrance has opened.');showToast('THE DEVIL HAS FALLEN — FIND THE EXIT!',2600);beep(880,.35,'triangle');}
+    function updateEndingPortal(dt){const p=state.player,move=(state.keys.right?1:0)-(state.keys.left?1:0);p.vx=move*4;p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx));if(move)p.face=move;if(state.jumpQueued&&p.onGround)p.vy=-11;state.jumpQueued=false;p.vy=Math.min(14,p.vy+.58);p.y+=p.vy;if(p.y+p.h>=470){p.y=470-p.h;p.vy=0;p.onGround=true;}if(overlaps(p,state.portal))showCredits();}
+    function showCredits(){state.screen='credits';state.endingPortal=false;$('creditsScreen').classList.remove('hidden');try{localStorage.setItem('trollDevilCompleted','true');}catch(e){}beep(660,.3,'triangle');}
+    function activatePlayerShield(){if(!state.bossPhase||state.screen!=='game'||state.playerShieldCooldown>0||state.playerShieldTime>0)return;state.playerShieldTime=2.5;state.playerShieldCooldown=8;makeParticles(state.player.x+14,state.player.y+16,'#65eaff',18);showToast('PLAYER SHIELD ACTIVE!',850);beep(720,.12,'sine');updatePlayerShieldButton();}
+    function updatePlayerShieldButton(){const b=$('playerShieldButton');if(!b)return;b.classList.toggle('active',state.playerShieldTime>0);b.classList.toggle('cooldown',state.playerShieldCooldown>0);b.textContent=state.playerShieldTime>0?'🛡 ACTIVE':state.playerShieldCooldown>0?('🛡 '+state.playerShieldCooldown.toFixed(0)+'s'):'🛡 SHIELD';b.disabled=!state.bossPhase||state.playerShieldCooldown>0;}
 
     function startPlaying() { resetLevel(1); }
     function restartLevel() {
@@ -746,7 +759,7 @@
       setNarrator(reason==='fake'?'fake':'death'); beep(110,.18,'sawtooth'); state.cameraShake=9;
       const restartAt=state.checkpoint?state.checkpoint.x:55;
       state.player.x=restartAt; state.player.y=state.checkpoint?state.checkpoint.y:420; state.player.vx=0; state.player.vy=0; state.player.invuln=1.2; state.gravityFlip=0;
-      if(state.bossPhase) { state.bossProjectiles=[]; state.bossAttackTimer=Math.max(state.bossAttackTimer,.9); }
+      if(state.bossPhase) { startBossFight();showToast('BOSS RESET — ALL ORBS AND SHIELDS RESTORED.',1500);return; }
       state.hazards.forEach(h=>{ if(h.type==='pop') {h.active=false;h.timer=0;} });
       showToast(reason==='fall'?'THE FLOOR WINS':'YOU DIED. VERY SURPRISING.',900);
     }
@@ -766,6 +779,7 @@
     function overlaps(a,b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
     function update(dt) {
       if(state.screen!=='game'||state.paused) return;
+      if(state.endingPortal){updateEndingPortal(dt);return;}
       if(state.bossPhase) { updateBoss(dt); return; }
       state.levelClock+=dt;
       if(state.fakeWin) { state.fakeWinTimer-=dt; if(state.fakeWinTimer<=0) { state.fakeWin=false; setNarrator('win','JUST KIDDING. The level is not over.'); showToast('JUST KIDDING.',900); } return; }
@@ -900,6 +914,7 @@
     function drawPlayer() {
       const p=state.player; if(p.invuln>0 && Math.floor(state.levelClock*15)%2===0)return;
       const x=Math.round(p.x),y=Math.round(p.y);
+      if(state.playerShieldTime>0){ctx.save();ctx.shadowColor='#65eaff';ctx.shadowBlur=22;ctx.strokeStyle='#7ceeff';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x+14,y+17,25,31,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
       // Pixel hero: red hood, face, dark boots.
       ctx.fillStyle='#272338';ctx.fillRect(x+4,y+29,8,5);ctx.fillRect(x+17,y+29,8,5);
       ctx.fillStyle='#ff536b';ctx.fillRect(x+4,y+8,21,21);ctx.fillRect(x+2,y+12,25,10);
@@ -918,10 +933,15 @@
       ctx.fillStyle='#251020';ctx.fillRect(x+w/2-13,y+83,6,7);ctx.fillRect(x+w/2-3,y+83,6,7);ctx.fillRect(x+w/2+7,y+83,6,7);ctx.fillStyle='#782641';ctx.fillRect(x+2,y+h-36,18,34);ctx.fillRect(x+w-20,y+h-36,18,34);
       for(const orb of state.bossOrbs)if(orb.alive){ctx.save();ctx.shadowColor='#53ffe8';ctx.shadowBlur=18;ctx.fillStyle='#155d65';ctx.beginPath();ctx.arc(orb.x,orb.y,orb.r+4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5ffff0';ctx.beginPath();ctx.arc(orb.x,orb.y,orb.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(orb.x-4,orb.y-5,8,10);ctx.restore();}
       for(const shot of state.bossProjectiles){ctx.save();ctx.shadowColor='#ff6b22';ctx.shadowBlur=15;ctx.fillStyle='#ff6a2e';ctx.beginPath();ctx.ellipse(shot.x+shot.w/2,shot.y+shot.h/2,shot.w/2,shot.h/2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0a6';ctx.fillRect(shot.x+shot.w/2-3,shot.y+4,6,shot.h-8);ctx.restore();}
+      for(const shot of state.shadowProjectiles||[]){ctx.save();ctx.shadowColor='#a66bff';ctx.shadowBlur=14;ctx.fillStyle='#7e43c9';ctx.beginPath();ctx.arc(shot.x+9,shot.y+9,10,0,Math.PI*2);ctx.fill();ctx.restore();}
+      if(state.fakeChest&&!state.fakeChest.triggered){ctx.fillStyle='#a66a22';ctx.fillRect(state.fakeChest.x,state.fakeChest.y-22,38,22);ctx.fillStyle='#ffdf77';ctx.fillRect(state.fakeChest.x+3,state.fakeChest.y-19,32,5);ctx.fillStyle='#fff0a6';ctx.fillRect(state.fakeChest.x+16,state.fakeChest.y-14,6,8);}
+      if(state.fakeDoor&&!state.fakeDoor.triggered){ctx.fillStyle='#3b2448';ctx.fillRect(state.fakeDoor.x,state.fakeDoor.y,48,70);ctx.strokeStyle='#ffcf79';ctx.lineWidth=4;ctx.strokeRect(state.fakeDoor.x,state.fakeDoor.y,48,70);ctx.fillStyle='#ffcf79';ctx.font='bold 9px Courier New';ctx.fillText('VICTORY?',state.fakeDoor.x-2,state.fakeDoor.y-8);}
+      if(state.endingPortal){ctx.save();ctx.shadowColor='#65eaff';ctx.shadowBlur=28;ctx.fillStyle='#153b58';ctx.fillRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.strokeStyle='#8cf4ff';ctx.lineWidth=7;ctx.strokeRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.fillStyle='#fff';ctx.font='bold 13px Courier New';ctx.fillText('THE END',state.portal.x-3,state.portal.y-12);ctx.restore();}
       for(const arrow of state.bossArrows){ctx.fillStyle='#f5dfb0';ctx.fillRect(arrow.x,arrow.y,arrow.w,arrow.h);ctx.fillStyle='#9b633e';ctx.fillRect(arrow.x+4,arrow.y+1,9,3);}
       const left=state.bossOrbs.filter(o=>o.alive).length;
+      if(state.bossShield){ctx.save();ctx.shadowColor='#58dcff';ctx.shadowBlur=24;ctx.strokeStyle='#69eaffcc';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w*.64,h*.62,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
       ctx.fillStyle='#080610dd';ctx.fillRect(480,10,468,68);ctx.textAlign='right';ctx.font='bold 15px Courier New';ctx.fillStyle='#ffcc70';ctx.fillText('THE REGENERATION DEVIL',936,29);
-      ctx.font='bold 11px Courier New';ctx.fillStyle='#fff';ctx.fillText(left?'REGEN ORBS: '+left+' REMAIN · DESTROY THEM':'BOSS HP: '+state.bossHp+' / '+state.bossMaxHp,936,47);
+      ctx.font='bold 11px Courier New';ctx.fillStyle='#fff';ctx.fillText(state.bossShield?'SHIELD PHASE '+(state.bossShieldPhase+1)+' · ORBS: '+left:'BOSS HP: '+state.bossHp+' / '+state.bossMaxHp,936,47);
       ctx.fillStyle='#302236';ctx.fillRect(520,58,410,9);ctx.fillStyle='#ff596b';ctx.fillRect(520,58,410*(state.bossHp/state.bossMaxHp),9);ctx.textAlign='left';
       ctx.fillStyle='#ffffffdd';ctx.font='bold 11px Courier New';ctx.fillText(left?'SHOOT THE GLOWING ORBS!':'SHOOT THE BOSS!',18,66);
     }
@@ -941,6 +961,7 @@
       ctx.fillStyle='#ffffff99';ctx.font='10px Courier New';
       ctx.fillText(state.bossPhase?'THE REGENERATION DEVIL':(state.devMode?'DEVIL FREE MODE':WORLD_NAMES[config.world]),218,33);
       if(state.devMode&&!state.bossPhase&&state.screen==='game'){ctx.fillStyle='#65ffe0';ctx.font='bold 12px Courier New';ctx.fillText('FLIGHT MODE · NO TROLLS',22,52);}
+      if(state.endingPortal){ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';ctx.textAlign='center';ctx.fillText('THE DEVIL HAS FALLEN — ENTER THE PORTAL',W/2,90);ctx.textAlign='left';}
       if(state.paused){ctx.fillStyle='#090910c9';ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffca67';ctx.font='bold 46px Courier New';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2);ctx.font='14px Courier New';ctx.fillStyle='#fff';ctx.fillText('Press P / ESC or RESUME',W/2,H/2+32);ctx.textAlign='left';}
       ctx.restore();
     }
@@ -979,6 +1000,9 @@
     $('bossButton').addEventListener('click',()=>startBossFight());
     $('bossWinMenu').addEventListener('click',()=>{state.bossPhase=0;state.screen='menu';$('bossWinScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');updateHud();});
     $('bossWinReplay').addEventListener('click',()=>startBossFight());
+    $('playerShieldButton').addEventListener('click',activatePlayerShield);
+    $('creditsReplay').addEventListener('click',()=>{ $('creditsScreen').classList.add('hidden');state.endingPortal=false;startGame(1); });
+    $('creditsMenu').addEventListener('click',()=>{ $('creditsScreen').classList.add('hidden');state.endingPortal=false;state.screen='menu';$('menuScreen').classList.remove('hidden');updateHud(); });
     $('mobileShoot').addEventListener('pointerdown',e=>{e.preventDefault();shootBossArrow();});
     canvas.addEventListener('pointerdown',e=>{if(state.screen==='game'&&state.bossPhase&&e.pointerType==='mouse'){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W,my=(e.clientY-rect.top)/rect.height*H;shootBossArrow(mx,my);}});
     $('replayButton').addEventListener('click',()=>startGame(1));
