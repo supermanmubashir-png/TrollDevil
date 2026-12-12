@@ -807,7 +807,8 @@
       for(let i=0;i<count;i++) state.particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.8)*5,life:.5+Math.random()*.5,color,size:2+Math.random()*4});
     }
     function overlaps(a,b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
-    function pWarp(){const p=state.player;p.x=Math.max(40,Math.min(W-p.w-40,W-p.x-p.w));p.vx=0;showToast('REALITY REARRANGED YOUR POSITION.',1100);setNarrator('fake','You were here. Now you are over there.');makeParticles(p.x+14,p.y+16,'#c18cff',14);}\n    function update(dt) {
+    function pWarp(){const p=state.player;p.x=Math.max(40,Math.min(W-p.w-40,W-p.x-p.w));p.vx=0;showToast('REALITY REARRANGED YOUR POSITION.',1100);setNarrator('fake','You were here. Now you are over there.');makeParticles(p.x+14,p.y+16,'#c18cff',14);}
+    function update(dt) {
       if(state.screen!=='game'||state.paused) return;
       if(state.endingPortal){updateEndingPortal(dt);return;}
       if(state.bossPhase) { updateBoss(dt); return; }
@@ -830,7 +831,8 @@
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
       for(const plat of (state.devMode?[]:state.platforms)) {
-        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.maze&&plat.y<460&&plat.type!=='moving'&&plat.type!=='invisible') plat.x=plat.baseX+Math.sin(state.levelClock*1.15+plat.phase)*18;
+        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }
+        if(config.maze&&plat.y<460&&plat.type!=='moving'&&plat.type!=='invisible') plat.x=plat.baseX+Math.sin(state.levelClock*1.15+plat.phase)*18;
         if(config.trick===8&&plat.type!=='moving'){if(plat.baseY==null)plat.baseY=plat.y;plat.y=plat.baseY+Math.sin(state.levelClock*2.2+plat.phase)*5;}
         if(plat.type==='fake' && plat.collapsing>0) { plat.collapsing-=dt; if(plat.collapsing<=0) plat.gone=true; }
         if(plat.gone) continue;
