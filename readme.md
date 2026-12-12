@@ -71,3 +71,13 @@ The game now uses a fullscreen landscape layout with no top header. A floating b
 - Where the browser supports the PWA install prompt, the final selection opens that prompt. Otherwise, the screen explains how to use the browser menu's **Install app** or **Add to Home Screen** option.
 - After installation, launch Troll Devil from the home screen or app launcher to enter the game directly.
 - The service worker cache is versioned as `troll-devil-v7` so the install-screen update replaces older cached files.
+
+
+## Final boss expansion and ending
+
+- Player shield button on the left-side dock protects against boss and shadow attacks for 2.5 seconds, followed by an 8-second cooldown.
+- The boss starts shielded behind four orbs. At health thresholds, its shield and four orbs return for three additional shield phases.
+- Dying during the boss fight restarts the entire encounter with full health, all orbs, shields, attacks and arena state.
+- The arena includes a fake healing chest, fake victory door, shadow-clone projectiles, collapsing platforms and betrayal platforms.
+- After the boss is defeated, a glowing exit portal opens. Walk into it to trigger scrolling credits, with Play Again and Main Menu options.
+- Service worker cache is `troll-devil-v8`.
