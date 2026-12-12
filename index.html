@@ -597,10 +597,12 @@
       showToast('FINAL BOSS: THE REGENERATION DEVIL',2600);beep(150,.25,'sawtooth');
     }
 
-    function shootBossArrow() {
+    function shootBossArrow(targetX=null,targetY=null) {
       if(state.screen!=='game'||!state.bossPhase||state.paused||state.bowCooldown>0)return;
-      const p=state.player;
-      state.bossArrows.push({x:p.x+(p.face>0?p.w:-9),y:p.y+15,vx:p.face*10,vy:0,w:18,h:5,life:1.8});
+      const p=state.player;const alive=state.bossOrbs.filter(o=>o.alive);
+      if(targetX===null||targetY===null){const target=alive.length?alive.reduce((best,o)=>Math.hypot(o.x-(p.x+p.w/2),o.y-(p.y+p.h/2))<Math.hypot(best.x-(p.x+p.w/2),best.y-(p.y+p.h/2))?o:best):{x:state.bossX+state.bossW/2,y:state.bossY+state.bossH/2};targetX=target.x;targetY=target.y;}
+      const ox=p.x+p.w/2,oy=p.y+15,dx=targetX-ox,dy=targetY-oy,len=Math.max(1,Math.hypot(dx,dy));
+      state.player.face=dx>=0?1:-1;state.bossArrows.push({x:ox,y:oy,vx:dx/len*10,vy:dy/len*10,w:18,h:5,life:2.1});
       state.bowCooldown=.22;beep(620,.045,'triangle');
     }
 
@@ -700,7 +702,7 @@
       const oldGround=p.onGround; p.onGround=false;
       const g=(config.lowGravity?0.34:state.gravity)*(state.gravityFlip>0?-1:1);
       if(state.gravityFlip>0) { state.gravityFlip-=dt; if(state.gravityFlip<=0) { p.vy=0; showToast('GRAVITY IS NORMAL. FOR NOW.',900); } }
-      if(state.devMode){p.vy=(state.keys.down?4:0)-(state.keys.jump?4:0);p.y+=p.vy;state.jumpQueued=false;}
+      if(state.devMode){p.vy=(state.keys.down?4:0)-(state.keys.jump?4:0);p.y=Math.max(0,Math.min(H-p.h,p.y+p.vy));state.jumpQueued=false;}
       else {if(state.jumpQueued && oldGround && state.gravityFlip<=0) { p.vy=-11.7; p.onGround=false; beep(350,.06); if(Math.random()<.18)setNarrator('jump'); }
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
@@ -899,7 +901,7 @@
     $('bossWinMenu').addEventListener('click',()=>{state.bossPhase=0;state.screen='menu';$('bossWinScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');updateHud();});
     $('bossWinReplay').addEventListener('click',()=>startBossFight());
     $('mobileShoot').addEventListener('pointerdown',e=>{e.preventDefault();shootBossArrow();});
-    canvas.addEventListener('pointerdown',e=>{if(state.screen==='game'&&state.bossPhase&&e.pointerType==='mouse'){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W;state.player.face=mx>=state.player.x+state.player.w/2?1:-1;shootBossArrow();}});
+    canvas.addEventListener('pointerdown',e=>{if(state.screen==='game'&&state.bossPhase&&e.pointerType==='mouse'){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W,my=(e.clientY-rect.top)/rect.height*H;shootBossArrow(mx,my);}});
     $('replayButton').addEventListener('click',()=>startGame(1));
     $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','You earned all 100 levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
