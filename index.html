@@ -89,7 +89,34 @@
     .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
     .toast { position: absolute; z-index: 4; left: 50%; top: 12%; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; padding: 10px 14px; color: #17131b; background: var(--gold); border: 2px solid #fff0b4; font-size: 11px; font-weight: bold; text-align: center; transition: opacity .2s, transform .2s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .orientation-notice { display:none; position:fixed; inset:0; z-index:10000; place-content:center; justify-items:center; gap:12px; padding:24px; text-align:center; background:#090910; color:#fff; }
+    .orientation-icon { font-size:64px; color:var(--gold); line-height:1; transform:rotate(90deg); }
+    .orientation-notice strong { color:var(--gold); font-size:clamp(20px,5vw,30px); letter-spacing:2px; }
+    .orientation-notice span { color:var(--muted); font-size:12px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (orientation: portrait) { .orientation-notice { display:grid; } }
+    @media (orientation: landscape) and (max-height: 560px) {
+      body { width:100%; height:100dvh; min-height:100dvh; padding:4px 8px; overflow:hidden; }
+      .shell { width:min(1400px,100%); height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:5px; }
+      .topbar { margin:0; min-height:30px; }
+      .brand-mark { width:28px; height:28px; font-size:16px; }
+      .brand h1 { font-size:16px; }
+      .brand small { font-size:8px; margin-top:0; }
+      .mini-btn { padding:6px 8px; font-size:9px; }
+      .cabinet { min-height:0; display:flex; flex-direction:column; }
+      .game-head { flex:0 0 auto; padding:5px 8px; font-size:9px; }
+      .stage { flex:1 1 auto; min-height:0; aspect-ratio:auto; }
+      .bottom-bar, .narrator { display:none; }
+      .controls { margin:0; min-height:40px; }
+      .touch-btn { width:48px; height:38px; }
+      .touch-btn.jump { width:66px; }
+      .tool-btn { padding:7px 9px; font-size:9px; }
+      .screen { padding:6px; overflow:auto; }
+      .menu-card { padding:10px 14px; }
+      .game-title { font-size:clamp(26px,5vw,40px); margin:4px 0; }
+      .subtitle { margin:5px auto; font-size:10px; line-height:1.35; }
+      .menu-links { margin-top:6px; gap:5px; }
+    }
     @media (min-width: 641px) and (min-height: 600px) {
       .shell { width: min(1080px, calc(100vw - 36px), calc((100vh - 270px) * 1.7778)); }
     }
@@ -127,6 +154,7 @@
   </style>
 </head>
 <body>
+  <div class="orientation-notice" role="status" aria-live="polite"><div class="orientation-icon">↻</div><strong>ROTATE YOUR DEVICE</strong><span>TROLL DEVIL only plays in landscape.</span></div>
   <main class="shell">
     <header class="topbar">
       <div class="brand">
@@ -173,12 +201,13 @@
 
         <section class="screen hidden" id="completeScreen">
           <div class="menu-card">
-            <div class="eyebrow">IMPOSSIBLE? APPARENTLY NOT.</div>
-            <div class="game-title">YOU<br>WIN</div>
-            <p class="subtitle">You conquered all 100 levels. The narrator has officially run out of excuses.</p>
-            <div class="complete-stats" id="completedStats">100 / 100 LEVELS · 0 DEATHS</div>
+            <div class="eyebrow">100 LEVELS: CLEARED</div>
+            <div class="game-title">YOU<br>MADE IT</div>
+            <p class="subtitle">One hundred levels conquered. Unfortunately, the real trouble starts now.</p>
+            <div class="complete-stats" id="completedStats">100 / 100 LEVELS CLEARED · 0 DEATHS</div>
             <div class="menu-links">
-              <button class="primary" id="replayButton" type="button">PLAY AGAIN</button>
+              <button class="primary" id="bossButton" type="button">ENTER THE FIRST BOSS</button>
+              <button class="menu-link" id="replayButton" type="button">REPLAY</button>
               <button class="menu-link" id="completeLevels" type="button">LEVEL SELECT</button>
             </div>
           </div>
@@ -258,7 +287,10 @@
       platforms:[], hazards:[], particles:[], goal:{x:875,y:410,w:42,h:60,visible:true,moved:false},
       checkpoint:null, fakeCheckpoint:null, gravity:0.58, gravitySign:1, gravityFlip:0,
       levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
-      world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0
+      world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0,
+      bossPhase:0, bossHp:0, bossMaxHp:0, bossX:760, bossY:300, bossW:120, bossH:130,
+      bossAttackTimer:0, bossProjectiles:[], bossHitCooldown:0, bossTransitionTimer:0,
+      bossFlash:0, bossOriginX:760
     };
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -325,7 +357,7 @@
       updateHud();
     }
     function updateHud() {
-      $('worldLabel').textContent=String(Math.floor((state.level-1)/20)+1);
+      $('worldLabel').textContent=state.bossPhase ? 'BOSS '+state.bossPhase : String(Math.floor((state.level-1)/20)+1);
       $('levelLabel').textContent=String(state.level).padStart(2,'0');
       $('deathLabel').textContent=String(state.deaths);
       $('bestLabel').textContent=String(state.best).padStart(2,'0');
@@ -344,6 +376,7 @@
     }
     function closeModal() { $('modal').classList.add('hidden'); }
     function resetLevel(n) {
+      state.bossPhase=0; state.bossProjectiles=[]; state.bossTransitionTimer=0; state.bossHp=0; state.bossMaxHp=0;
       state.level=n; config=levelConfig(n); state.world=config.world;
       state.platforms=config.platforms.map(p=>({...p,baseX:p.x,phase:rand(n+p.x)*6,collapsing:0}));
       state.hazards=config.hazards.map(h=>({...h}));
@@ -357,7 +390,16 @@
       setNarrator('progress', n===1?'Welcome to level one. It is definitely the easiest.':'Level '+n+'. I made this one especially unfair.');
       beep(520,.08);
     }
+    function requestLandscape() {
+      try {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock==='function') {
+          const lockPromise=window.screen.orientation.lock('landscape');
+          if(lockPromise && typeof lockPromise.catch==='function') lockPromise.catch(()=>{});
+        }
+      } catch(e) {}
+    }
     function startGame(n=state.level) {
+      requestLandscape();
       closeModal(); state.screen='loading'; state.running=false; state.paused=false;
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.remove('hidden');
       state.loadingValue=0; state.loadingCycles=0; state.loadingTimer=0; state.loadLastTime=performance.now(); $('loadingFill').style.width='0%'; $('loadingPercent').textContent='0%';
@@ -401,17 +443,130 @@
     }
     function finishGame() {
       state.unlocked=TOTAL_LEVELS; state.best=TOTAL_LEVELS; saveProgress();
-      state.screen='complete'; state.running=false; state.paused=false;
+      state.bossPhase=0; state.screen='complete'; state.running=false; state.paused=false;
       state.keys.left=state.keys.right=state.keys.jump=false;
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden');
       $('completeScreen').classList.remove('hidden');
       $('completedStats').textContent=`100 / 100 LEVELS CLEARED · ${state.deaths} DEATHS`;
-      updateHud(); setNarrator('win','100 LEVELS. You actually defeated me. I need a new hobby.');
+      updateHud(); setNarrator('win','You cleared one hundred levels. That was the tutorial.');
       beep(880,.22,'triangle');
     }
 
+    function startBossFight(phase) {
+      requestLandscape();
+      closeModal();
+      state.bossPhase=phase;
+      state.level=TOTAL_LEVELS; state.world=4; config=levelConfig(TOTAL_LEVELS);
+      state.bossW=phase===1?118:158; state.bossH=phase===1?132:166;
+      state.bossOriginX=phase===1?770:742; state.bossX=state.bossOriginX;
+      state.bossY=phase===1?296:270;
+      state.bossMaxHp=phase===1?5:999999; state.bossHp=state.bossMaxHp;
+      state.bossAttackTimer=phase===1?1.5:.85; state.bossProjectiles=[];
+      state.bossHitCooldown=0; state.bossTransitionTimer=0; state.bossFlash=0; state.levelClock=0;
+      state.platforms=[
+        {x:0,y:470,w:960,h:70,type:'solid',baseX:0,phase:0,collapsing:0},
+        {x:230,y:405,w:145,h:18,type:'solid',baseX:230,phase:0,collapsing:0},
+        {x:430,y:360,w:145,h:18,type:'solid',baseX:430,phase:0,collapsing:0},
+        {x:650,y:385,w:145,h:18,type:'solid',baseX:650,phase:0,collapsing:0}
+      ];
+      state.hazards=[]; state.particles=[];
+      state.goal={x:900,y:400,w:40,h:60,visible:false,moved:false};
+      state.player={x:65,y:436,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:1.1,wasGround:false};
+      state.checkpoint=null; state.fakeCheckpoint=null; state.gravityFlip=0; state.gravityTripped=false;
+      state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0;
+      state.cameraShake=0; state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
+      $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
+      updateHud();
+      if(phase===1) {
+        setNarrator('win','The first boss is waiting. It has five weak spots. Surely you can handle five.');
+        showToast('BOSS 1: THE FALSE KING',2200);
+      } else {
+        setNarrator('win','You defeated the first boss. Excellent. Unfortunately, I am the second boss.');
+        showToast('BOSS 2: THE IMPOSSIBLE DEVIL',2600);
+      }
+      beep(phase===1?190:90,.25,'sawtooth');
+    }
+
+    function updateBoss(dt) {
+      state.levelClock+=dt;
+      if(state.bossTransitionTimer>0) {
+        state.bossTransitionTimer-=dt;
+        if(state.bossTransitionTimer<=0) startBossFight(2);
+        return;
+      }
+      const p=state.player, prevBottom=p.y+p.h;
+      const move=(state.keys.right?1:0)-(state.keys.left?1:0);
+      p.vx=move*3.9; if(move) p.face=move;
+      const wasGround=p.onGround; p.onGround=false;
+      if(state.jumpQueued && wasGround) { p.vy=-11.7; beep(350,.06); }
+      state.jumpQueued=false;
+      p.vy=Math.min(14,p.vy+.58); p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx)); p.y+=p.vy;
+      for(const plat of state.platforms) {
+        if(p.vy>=0 && prevBottom<=plat.y+9 && p.y+p.h>=plat.y && p.x+p.w>plat.x && p.x<plat.x+plat.w) {
+          p.y=plat.y-p.h; p.vy=0; p.onGround=true;
+        }
+      }
+      if(p.y>H+35) { die('fall'); return; }
+      state.bossX=state.bossOriginX+Math.sin(state.levelClock*(state.bossPhase===1?.7:1.2))* (state.bossPhase===1?24:42);
+      if(state.bossHitCooldown>0) state.bossHitCooldown-=dt;
+      if(state.bossFlash>0) state.bossFlash-=dt;
+      if(p.invuln>0) p.invuln-=dt;
+      if(state.bossAttackTimer>0) state.bossAttackTimer-=dt;
+      if(state.bossAttackTimer<=0) {
+        const startX=state.bossX+8;
+        const startY=state.bossY+state.bossH*.58;
+        if(state.bossPhase===1) {
+          state.bossProjectiles.push({x:startX,y:startY,vx:-5.2,vy:0,w:20,h:16,life:4});
+          state.bossAttackTimer=2.05;
+        } else {
+          for(const vy of [-1.7,0,1.7]) state.bossProjectiles.push({x:startX,y:startY,vx:-6.8,vy,w:24,h:18,life:3.2});
+          state.bossAttackTimer=.78;
+        }
+      }
+      for(const shot of state.bossProjectiles) {
+        shot.x+=shot.vx; shot.y+=shot.vy; shot.life-=dt;
+        if(overlaps(p,{x:shot.x,y:shot.y,w:shot.w,h:shot.h})) { die('boss'); return; }
+      }
+      state.bossProjectiles=state.bossProjectiles.filter(shot=>shot.life>0 && shot.x>-40 && shot.x<W+40 && shot.y>-30 && shot.y<H+30);
+      const bossRect={x:state.bossX,y:state.bossY,w:state.bossW,h:state.bossH};
+      if(overlaps(p,bossRect)) {
+        const stomp=p.vy>0 && prevBottom<=state.bossY+25 && p.x+p.w>state.bossX+18 && p.x<state.bossX+state.bossW-18;
+        if(stomp && state.bossHitCooldown<=0) {
+          p.y=state.bossY-p.h; p.vy=-10.5; p.onGround=false; state.bossHitCooldown=.65;
+          if(state.bossPhase===1) {
+            state.bossHp=Math.max(0,state.bossHp-1); state.bossFlash=.24;
+            makeParticles(state.bossX+state.bossW/2,state.bossY,'#ffb36b',14);
+            setNarrator('win','Direct hit! The False King has '+state.bossHp+' weak spots left.');
+            beep(260,.08,'square');
+            if(state.bossHp<=0) {
+              state.bossTransitionTimer=1.8; state.bossProjectiles=[];
+              setNarrator('win','THE FIRST BOSS IS DOWN. ...Why did the music get worse?');
+              showToast('FIRST BOSS DEFEATED!',1700);
+            }
+          } else {
+            state.bossHp=state.bossMaxHp; state.bossFlash=.08;
+            makeParticles(state.bossX+state.bossW/2,state.bossY,'#b58cff',8);
+            setNarrator('win','Damage detected. Regenerating. Damage erased. Try again forever.');
+            showToast('THE IMPOSSIBLE DEVIL REGENERATED.',1100);
+            beep(120,.08,'sawtooth');
+          }
+        } else if(!stomp) {
+          die('boss'); return;
+        }
+      }
+      if(state.bossTransitionTimer>0) return;
+      for(const part of state.particles) {part.x+=part.vx;part.y+=part.vy;part.vy+=.12;part.life-=dt;}
+      state.particles=state.particles.filter(a=>a.life>0);
+      if(state.cameraShake>0) state.cameraShake=Math.max(0,state.cameraShake-dt*22);
+      if(state.toastTimer>0) {state.toastTimer-=dt;if(state.toastTimer<=0)$('toast').classList.remove('show');}
+    }
+
     function startPlaying() { resetLevel(1); }
-    function restartLevel() { if(state.screen==='game'||state.screen==='paused') { resetLevel(state.level); showToast('LEVEL RESET. AGAIN.'); } }
+    function restartLevel() {
+      if(state.screen!=='game') return;
+      if(state.bossPhase) { startBossFight(state.bossPhase); showToast('BOSS RESET. IT WAS NOT IMPRESSED.'); }
+      else { resetLevel(state.level); showToast('LEVEL RESET. AGAIN.'); }
+    }
     function die(reason='spikes') {
       if(state.player.invuln>0 || state.screen!=='game') return;
       state.deaths++; state.deathsThisLevel++; saveProgress(); updateHud();
@@ -419,6 +574,7 @@
       setNarrator(reason==='fake'?'fake':'death'); beep(110,.18,'sawtooth'); state.cameraShake=9;
       const restartAt=state.checkpoint?state.checkpoint.x:55;
       state.player.x=restartAt; state.player.y=state.checkpoint?state.checkpoint.y:420; state.player.vx=0; state.player.vy=0; state.player.invuln=1.2; state.gravityFlip=0;
+      if(state.bossPhase) { state.bossProjectiles=[]; state.bossAttackTimer=Math.max(state.bossAttackTimer,.9); }
       state.hazards.forEach(h=>{ if(h.type==='pop') {h.active=false;h.timer=0;} });
       showToast(reason==='fall'?'THE FLOOR WINS':'YOU DIED. VERY SURPRISING.',900);
     }
@@ -438,6 +594,7 @@
     function overlaps(a,b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
     function update(dt) {
       if(state.screen!=='game'||state.paused) return;
+      if(state.bossPhase) { updateBoss(dt); return; }
       state.levelClock+=dt;
       if(state.fakeWin) { state.fakeWinTimer-=dt; if(state.fakeWinTimer<=0) { state.fakeWin=false; setNarrator('win','JUST KIDDING. The level is not over.'); showToast('JUST KIDDING.',900); } return; }
       const p=state.player; const prevX=p.x, prevY=p.y, prevBottom=p.y+p.h;
@@ -554,6 +711,37 @@
       ctx.fillStyle='#ff8793';ctx.fillRect(x+5,y+4,19,8);ctx.fillRect(x+8,y,13,7);
       ctx.fillStyle='#9a2f4c';ctx.fillRect(x+2,y+25,24,4);
     }
+    function drawBoss() {
+      const x=Math.round(state.bossX), y=Math.round(state.bossY), w=state.bossW, h=state.bossH;
+      const purple=state.bossPhase===2;
+      const body=state.bossFlash>0?'#fff3cd':(purple?'#8b55d8':'#b3324d');
+      ctx.fillStyle='#08061088';ctx.fillRect(x+8,y+h-4,w-16,12);
+      ctx.fillStyle=purple?'#d7a8ff':'#ffcf79';
+      ctx.beginPath();ctx.moveTo(x+20,y+35);ctx.lineTo(x+2,y-18);ctx.lineTo(x+45,y+16);ctx.fill();
+      ctx.beginPath();ctx.moveTo(x+w-20,y+35);ctx.lineTo(x+w-2,y-18);ctx.lineTo(x+w-45,y+16);ctx.fill();
+      ctx.fillStyle=body;ctx.fillRect(x+15,y+27,w-30,h-38);
+      ctx.fillStyle=purple?'#54238e':'#70263d';ctx.fillRect(x+8,y+58,w-16,h-72);
+      ctx.fillStyle='#f3d4c0';ctx.fillRect(x+25,y+48,18,18);ctx.fillRect(x+w-43,y+48,18,18);
+      ctx.fillStyle=purple?'#7df5ff':'#ffe66d';ctx.fillRect(x+30,y+53,9,8);ctx.fillRect(x+w-39,y+53,9,8);
+      ctx.fillStyle='#160d1b';ctx.fillRect(x+31,y+56,4,5);ctx.fillRect(x+w-36,y+56,4,5);
+      ctx.fillStyle='#fff0e2';ctx.fillRect(x+w/2-17,y+82,34,8);
+      ctx.fillStyle='#251020';ctx.fillRect(x+w/2-13,y+83,6,7);ctx.fillRect(x+w/2-3,y+83,6,7);ctx.fillRect(x+w/2+7,y+83,6,7);
+      ctx.fillStyle=purple?'#442071':'#782641';ctx.fillRect(x+2,y+h-36,18,34);ctx.fillRect(x+w-20,y+h-36,18,34);
+      for(const shot of state.bossProjectiles) {
+        ctx.fillStyle=purple?'#b58cff':'#ff8d4d';ctx.fillRect(shot.x,shot.y,shot.w,shot.h);
+        ctx.fillStyle='#fff0b2';ctx.fillRect(shot.x+shot.w/2-3,shot.y+3,6,shot.h-6);
+      }
+      ctx.fillStyle='#080610dd';ctx.fillRect(500,12,448,58);
+      ctx.textAlign='right';ctx.font='bold 15px Courier New';
+      ctx.fillStyle=purple?'#d9adff':'#ffcc70';
+      ctx.fillText(purple?'THE IMPOSSIBLE DEVIL':'THE FALSE KING',936,31);
+      ctx.font='bold 11px Courier New';ctx.fillStyle='#fff';
+      ctx.fillText(purple?'HEALTH: ∞ · REGENERATION: INSTANT':'WEAK SPOTS: '+state.bossHp+' / '+state.bossMaxHp,936,48);
+      ctx.fillStyle='#302236';ctx.fillRect(520,54,410,8);
+      ctx.fillStyle=purple?'#b58cff':'#ff596b';
+      ctx.fillRect(520,54,410*(purple?1:state.bossHp/state.bossMaxHp),8);
+      ctx.textAlign='left';
+    }
     function draw() {
       ctx.save();
       if(state.cameraShake>0) ctx.translate((Math.random()-.5)*state.cameraShake,(Math.random()-.5)*state.cameraShake);
@@ -561,11 +749,14 @@
       for(const p of state.platforms)drawPlatform(p);
       for(const h of state.hazards) if(h.active || h.type==='spike') drawSpike(h);
       if(state.fakeCheckpoint) {ctx.fillStyle=state.fakeCheckpoint.triggered?'#e9b957':'#83e7b0';ctx.fillRect(state.fakeCheckpoint.x,420,4,50);ctx.fillRect(state.fakeCheckpoint.x,420,22,12);ctx.fillStyle='#fff';ctx.font='10px Courier New';ctx.fillText('?',state.fakeCheckpoint.x+7,430);}
-      drawGoal();drawPlayer();
+      if(state.bossPhase) drawBoss(); else drawGoal();
+      drawPlayer();
       for(const a of state.particles){ctx.globalAlpha=Math.max(0,a.life);ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size);}ctx.globalAlpha=1;
       // Level banner.
-      ctx.fillStyle='#0008';ctx.fillRect(12,12,196,34);ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';ctx.fillText('LEVEL '+String(state.level).padStart(2,'0'),22,34);
-      ctx.fillStyle='#ffffff99';ctx.font='10px Courier New';ctx.fillText(WORLD_NAMES[config.world],218,33);
+      ctx.fillStyle='#0008';ctx.fillRect(12,12,196,34);ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';
+      ctx.fillText(state.bossPhase?'BOSS ROUND':'LEVEL '+String(state.level).padStart(2,'0'),22,34);
+      ctx.fillStyle='#ffffff99';ctx.font='10px Courier New';
+      ctx.fillText(state.bossPhase?(state.bossPhase===1?'THE FALSE KING':'THE IMPOSSIBLE DEVIL'):WORLD_NAMES[config.world],218,33);
       if(state.paused){ctx.fillStyle='#090910c9';ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffca67';ctx.font='bold 46px Courier New';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2);ctx.font='14px Courier New';ctx.fillStyle='#fff';ctx.fillText('Press P / ESC or RESUME',W/2,H/2+32);ctx.textAlign='left';}
       ctx.restore();
     }
@@ -599,6 +790,7 @@
     });
     $('startButton').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse' && state.screen==='menu') evadeStart();});
     $('startButton').addEventListener('click',()=>{if(state.startEscapes<10){evadeStart();return;}beginFromMenu();});
+    $('bossButton').addEventListener('click',()=>startBossFight(1));
     $('replayButton').addEventListener('click',()=>startGame(1));
     $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','You earned all 100 levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
