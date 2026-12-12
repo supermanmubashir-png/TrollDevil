@@ -482,7 +482,7 @@
         doorMoves:n%2===0||trick===9,reverseZone:n%9===0||trick===5,
         reverseControls:n%10===0||world===1,lowGravity:n%7===0||trick===5,
         fakeCheckpoint:n%7===0||trick===6,fakeExit:n%6===0||trick===9,
-        disaster:world===6,maze:world===7,reality:world===8,absolute:world===9
+        disaster:world===6,maze:world===7,reality:world===8,absolute:world===9,slippery:trick===4||world===9,delayedJump:trick===1||world===1,jumpJammed:trick===2||world===8
       };
     }
     let config = levelConfig(1);
@@ -824,11 +824,11 @@
       const g=(config.lowGravity?0.34:state.gravity)*(state.gravityFlip>0?-1:1);
       if(state.gravityFlip>0) { state.gravityFlip-=dt; if(state.gravityFlip<=0) { p.vy=0; showToast('GRAVITY IS NORMAL. FOR NOW.',900); } }
       if(state.devMode){p.vy=(state.keys.down?4:0)-(state.keys.jump?4:0);p.y=Math.max(0,Math.min(H-p.h,p.y+p.vy));state.jumpQueued=false;}
-      else {if(state.jumpQueued && oldGround && state.gravityFlip<=0) { p.vy=-11.7; p.onGround=false; beep(350,.06); if(Math.random()<.18)setNarrator('jump'); }
+      else {if(state.jumpQueued && oldGround && state.gravityFlip<=0) { if(config.delayedJump&&Math.floor(state.levelClock*2)%3===0){showToast('JUMP INPUT DELAYED!',650);setNarrator('fake','Your jump was put on hold.');}else if(config.jumpJammed&&Math.floor(state.levelClock*3)%4===0){showToast('FAKE JUMP BUTTON!',650);}else{p.vy=-11.7; p.onGround=false; beep(350,.06); if(Math.random()<.18)setNarrator('jump');} }
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
       for(const plat of (state.devMode?[]:state.platforms)) {
-        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.trick===8&&plat.type!=='moving') plat.y=plat.baseY??(plat.baseY=plat.y)+Math.sin(state.levelClock*2.2+plat.phase)*5;
+        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.trick===8&&plat.type!=='moving'){if(plat.baseY==null)plat.baseY=plat.y;plat.y=plat.baseY+Math.sin(state.levelClock*2.2+plat.phase)*5;}
         if(plat.type==='fake' && plat.collapsing>0) { plat.collapsing-=dt; if(plat.collapsing<=0) plat.gone=true; }
         if(plat.gone) continue;
         const rect={x:plat.x,y:plat.y,w:plat.w,h:plat.h};
@@ -979,7 +979,7 @@
       if(state.cameraShake>0) ctx.translate((Math.random()-.5)*state.cameraShake,(Math.random()-.5)*state.cameraShake);
       drawBackground();
       for(const p of state.platforms)drawPlatform(p);
-      for(const h of state.hazards) if(h.active || h.type==='spike') drawSpike(h);
+      for(const h of state.hazards) if(h.active || h.type==='spike' || h.type==='decoy') drawSpike(h);
       if(state.fakeCheckpoint) {ctx.fillStyle=state.fakeCheckpoint.triggered?'#e9b957':'#83e7b0';ctx.fillRect(state.fakeCheckpoint.x,420,4,50);ctx.fillRect(state.fakeCheckpoint.x,420,22,12);ctx.fillStyle='#fff';ctx.font='10px Courier New';ctx.fillText('?',state.fakeCheckpoint.x+7,430);}
       if(state.bossPhase) drawBoss(); else drawGoal();
       if(state.endingPortal){ctx.save();ctx.shadowColor='#65eaff';ctx.shadowBlur=28;ctx.fillStyle='#153b58';ctx.fillRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.strokeStyle='#8cf4ff';ctx.lineWidth=7;ctx.strokeRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.fillStyle='#fff';ctx.font='bold 13px Courier New';ctx.fillText('THE END',state.portal.x-3,state.portal.y-12);ctx.restore();}
