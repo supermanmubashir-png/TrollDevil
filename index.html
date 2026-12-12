@@ -299,9 +299,9 @@
 
         <section class="screen hidden" id="completeScreen">
           <div class="menu-card">
-            <div class="eyebrow">100 LEVELS: CLEARED</div>
+            <div class="eyebrow">200 LEVELS: CLEARED</div>
             <div class="game-title">YOU<br>MADE IT</div>
-            <p class="subtitle">One hundred levels conquered. Unfortunately, the real trouble starts now.</p>
+            <p class="subtitle">Two hundred levels. Two bosses. The real trouble starts now.</p>
             <div class="complete-stats" id="completedStats">100 / 100 LEVELS CLEARED · 0 DEATHS</div>
             <div class="menu-links">
               <button class="primary" id="bossButton" type="button">ENTER THE FINAL BOSS</button>
@@ -452,7 +452,7 @@
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
     function levelConfig(n) {
-      const world=Math.min(9,Math.floor((n-1)/10));
+      const world=Math.min(19,Math.floor((n-1)/10));
       const local=(n-1)%10;
       const trick=local;
       const difficulty=n/TOTAL_LEVELS;
@@ -700,7 +700,7 @@
     function startBossFight(stage=1) {
       requestLandscape(); closeModal(); stage=stage===2?2:1;
       state.bossStage=stage; state.bossPhase=stage; state.level=stage===1?100:200; state.world=stage===1?9:19; config=levelConfig(state.level);
-      state.bossW=stage===2?178:150; state.bossH=stage===2?190:170; state.bossOriginX=770; state.bossX=770; state.bossY=stage===2?250:270;
+      state.bossW=stage===2?178:150; state.bossH=stage===2?190:170; state.bossOriginX=stage===2?740:770; state.bossX=770; state.bossY=stage===2?250:270;
       state.bossMaxHp=stage===2?18:10; state.bossHp=state.bossMaxHp; state.bossAttackTimer=stage===2?.75:1.1; state.bossShield=true; state.bossShieldPhase=0;state.playerShieldTime=2.5;state.playerShieldCooldown=0;state.playerShieldHeld=false;state.shadowTimer=stage===2?1.9:2.8;state.shadowProjectiles=[];state.arenaTime=0;state.fakeChest={x:250,y:420,triggered:false};state.fakeDoor={x:470,y:305,triggered:false};state.endingPortal=false;
       state.bossProjectiles=[]; state.bossArrows=[]; state.bossOrbs=stage===2?[{x:280,y:155,r:17,alive:true},{x:390,y:270,r:17,alive:true},{x:500,y:135,r:17,alive:true},{x:610,y:285,r:17,alive:true},{x:710,y:155,r:17,alive:true},{x:815,y:300,r:17,alive:true}]:[{x:360,y:180,r:19,alive:true},{x:490,y:285,r:19,alive:true},{x:625,y:165,r:19,alive:true},{x:735,y:300,r:19,alive:true}];
       state.bossFlash=0; state.bowCooldown=0; state.bossDefeated=false; state.levelClock=0;
