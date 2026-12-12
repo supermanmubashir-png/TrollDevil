@@ -255,7 +255,7 @@
       <img class="install-icon" src="icon.png" alt="Troll Devil app icon">
       <div class="install-kicker">A VERY UNFAIR ADVENTURE</div>
       <h1 class="install-title">TROLL<br>DEVIL</h1>
-      <p class="install-desc">100 levels. One tiny hero. Install the game to enter the chaos. This button has a little escape plan.</p>
+      <p class="install-desc">200 levels. Two bosses. One tiny hero. Install the game to enter the chaos. This button has a little escape plan.</p>
     </div>
     <button id="installButton" type="button">⬇ INSTALL TROLL DEVIL</button>
     <div id="installCounter" aria-live="polite">THE INSTALL BUTTON IS HIDING… 20 DODGES LEFT</div>
@@ -278,7 +278,7 @@
           <div class="menu-card">
             <div class="eyebrow">A VERY UNFAIR ADVENTURE</div>
             <div class="game-title">TROLL<br>DEVIL</div>
-            <p class="subtitle">100 levels. One tiny hero. Absolutely no reason to trust the floor.</p>
+            <p class="subtitle">200 levels. Two bosses. Absolutely no reason to trust the floor.</p>
             <div class="start-wrap" id="startWrap"><button class="primary" id="startButton" type="button">▶ START GAME</button></div>
             <div class="menu-links">
               <button class="menu-link" id="menuLevels" type="button">LEVEL SELECT</button>
@@ -302,7 +302,7 @@
             <div class="eyebrow">200 LEVELS: CLEARED</div>
             <div class="game-title">YOU<br>MADE IT</div>
             <p class="subtitle">Two hundred levels. Two bosses. The real trouble starts now.</p>
-            <div class="complete-stats" id="completedStats">100 / 100 LEVELS CLEARED · 0 DEATHS</div>
+            <div class="complete-stats" id="completedStats">200 / 200 LEVELS CLEARED · 0 DEATHS</div>
             <div class="menu-links">
               <button class="primary" id="bossButton" type="button">ENTER THE FINAL BOSS</button>
               <button class="menu-link" id="replayButton" type="button">REPLAY</button>
@@ -312,7 +312,7 @@
         </section>
 
         <section class="screen hidden" id="bossWinScreen"><div class="menu-card"><div class="eyebrow">THE DEVIL HAS FALLEN</div><div class="game-title">BOSS<br>DEFEATED</div><p class="subtitle">The arena is quiet. Something is opening behind the throne...</p><p class="complete-stats">WALK THROUGH THE NEW ENTRANCE TO REACH THE END.</p><button id="bossWinMenu" type="button" hidden></button><button id="bossWinReplay" type="button" hidden></button></div></section>
-        <section class="screen hidden credits-screen" id="creditsScreen" aria-label="Game ending credits"><div class="credits-sky"><div class="credits-scroll"><div class="credits-small">THE FINAL CHAPTER</div><h1>TROLL DEVIL</h1><h2>THE END</h2><p class="credits-gap">A journey through 100 levels<br>and one very stubborn Devil.</p><p class="credits-heading">CREATED BY</p><h2>MUBASHIR</h2><p class="credits-heading">GAME DESIGN & DEVELOPMENT</p><p>Mubashir</p><p class="credits-heading">LEVEL DESIGN</p><p>The Troll Devil Team</p><p class="credits-heading">SPECIAL THANKS</p><p>To everyone who played,<br>tried again, and never gave up.</p><p class="credits-gap credits-final">THANK YOU FOR PLAYING.</p><p>Some doors should never have been opened...</p><h2>THE END</h2></div></div><div class="credits-actions"><button class="primary" id="creditsReplay" type="button">PLAY AGAIN</button><button class="menu-link" id="creditsMenu" type="button">MAIN MENU</button></div></section>
+        <section class="screen hidden credits-screen" id="creditsScreen" aria-label="Game ending credits"><div class="credits-sky"><div class="credits-scroll"><div class="credits-small">THE FINAL CHAPTER</div><h1>TROLL DEVIL</h1><h2>THE END</h2><p class="credits-gap">A journey through 200 levels<br>and two very stubborn bosses.</p><p class="credits-heading">CREATED BY</p><h2>MUBASHIR</h2><p class="credits-heading">GAME DESIGN & DEVELOPMENT</p><p>Mubashir</p><p class="credits-heading">LEVEL DESIGN</p><p>The Troll Devil Team</p><p class="credits-heading">SPECIAL THANKS</p><p>To everyone who played,<br>tried again, and never gave up.</p><p class="credits-gap credits-final">THANK YOU FOR PLAYING.</p><p>Some doors should never have been opened...</p><h2>THE END</h2></div></div><div class="credits-actions"><button class="primary" id="creditsReplay" type="button">PLAY AGAIN</button><button class="menu-link" id="creditsMenu" type="button">MAIN MENU</button></div></section>
 
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -693,7 +693,7 @@
       $('completedStats').textContent=`${state.level} / 200 LEVELS CLEARED · ${state.deaths} DEATHS`;
       $('completeScreen').querySelector('.subtitle').textContent=state.level>=200?'Two hundred levels survived. The TRUE final boss is waiting.':'The first hundred levels are done. One boss stands between you and the next hundred.';
       $('bossButton').textContent=state.level>=200?'ENTER THE FINAL BOSS':'ENTER BOSS 1';
-      updateHud(); setNarrator('win','You cleared one hundred levels. That was the tutorial.');
+      $('completeScreen').querySelector('.eyebrow').textContent=state.level>=200?'200 LEVELS: CLEARED':'100 LEVELS: CLEARED';updateHud(); setNarrator('win',state.level>=200?'Two hundred levels. The real final boss is waiting.':'The first hundred levels are done. Now face Boss 1.');
       beep(880,.22,'triangle');
     }
 
@@ -765,7 +765,7 @@
           if(orb){orb.alive=false;arrow.life=0;makeParticles(orb.x,orb.y,'#65f5e2',18);showToast('REGENERATION ORB DESTROYED!',1000);beep(760,.1,'triangle');}
         }else if(!state.bossShield&&overlaps(arrow,{x:state.bossX+12,y:state.bossY+22,w:state.bossW-24,h:state.bossH-20})){
           arrow.life=0;state.bossHp=Math.max(0,state.bossHp-1);state.bossFlash=.16;makeParticles(arrow.x,arrow.y,'#ffbd65',7);beep(300,.05,'square');
-          const thresholds=state.bossStage===2?[12,8,4]:[7,5,2];if(thresholds.includes(state.bossHp)){state.bossShield=true;state.bossShieldPhase++;state.bossOrbs=state.bossStage===2?[{x:280,y:155,r:17,alive:true},{x:390,y:270,r:17,alive:true},{x:500,y:135,r:17,alive:true},{x:610,y:285,r:17,alive:true},{x:710,y:155,r:17,alive:true},{x:815,y:300,r:17,alive:true}]:[{x:360,y:180,r:19,alive:true},{x:490,y:285,r:19,alive:true},{x:625,y:165,r:19,alive:true},{x:735,y:300,r:19,alive:true}];state.bossAttackTimer=.55;showToast('SHIELD PHASE '+state.bossShieldPhase+' — FOUR ORBS RETURN!',1800);makeParticles(state.bossX+state.bossW/2,state.bossY+80,'#68e8ff',30);}
+          const thresholds=state.bossStage===2?[12,8,4]:[7,5,2];if(thresholds.includes(state.bossHp)){state.bossShield=true;state.bossShieldPhase++;state.bossOrbs=state.bossStage===2?[{x:280,y:155,r:17,alive:true},{x:390,y:270,r:17,alive:true},{x:500,y:135,r:17,alive:true},{x:610,y:285,r:17,alive:true},{x:710,y:155,r:17,alive:true},{x:815,y:300,r:17,alive:true}]:[{x:360,y:180,r:19,alive:true},{x:490,y:285,r:19,alive:true},{x:625,y:165,r:19,alive:true},{x:735,y:300,r:19,alive:true}];state.bossAttackTimer=.55;showToast('SHIELD PHASE '+state.bossShieldPhase+' — '+(state.bossStage===2?'SIX':'FOUR')+' ORBS RETURN!',1800);makeParticles(state.bossX+state.bossW/2,state.bossY+80,'#68e8ff',30);}
           if(state.bossHp===0){finishBossFight();return;}
         }
       }
@@ -1069,7 +1069,7 @@ function startPlaying() { resetLevel(1); }
     $('mobileShoot').addEventListener('pointerdown',e=>{e.preventDefault();shootBossArrow();});
     canvas.addEventListener('pointerdown',e=>{if(state.screen==='game'&&state.bossPhase&&e.pointerType==='mouse'){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W,my=(e.clientY-rect.top)/rect.height*H;shootBossArrow(mx,my);}});
     $('replayButton').addEventListener('click',()=>startGame(1));
-    $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','You earned all 100 levels. Go cause more trouble.'));
+    $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Choose from all 200 unlocked levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
     $('levelsTop').addEventListener('click',()=>openModal('LEVEL SELECT','Choose any unlocked level. The later ones are probably a mistake.'));
     $('themesTop').addEventListener('click',openThemes);
