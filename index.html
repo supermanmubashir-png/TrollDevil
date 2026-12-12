@@ -700,7 +700,7 @@
       if(state.jumpQueued&&wasGround){p.vy=-11.5;beep(350,.05);}
       state.jumpQueued=false;p.vy=Math.min(14,p.vy+.58);
       p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx));p.y+=p.vy;
-      for(const plat of state.platforms)if(p.vy>=0&&prevBottom<=plat.y+9&&p.y+p.h>=plat.y&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){p.y=plat.y-p.h;p.vy=0;p.onGround=true;}
+      for(const plat of state.platforms)if(!plat.gone&&p.vy>=0&&prevBottom<=plat.y+9&&p.y+p.h>=plat.y&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){p.y=plat.y-p.h;p.vy=0;p.onGround=true;}
       if(p.y>H+35){die('fall');return;}
       for(const plat of state.platforms){if(plat.collapsing>0){plat.collapsing-=dt;if(plat.collapsing<=0)plat.gone=true;}if(plat.betrayal&&!plat.used&&p.onGround&&Math.abs((p.y+p.h)-plat.y)<2&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){plat.used=true;plat.collapsing=.42;showToast('BETRAYAL PLATFORM!',850);}}
       state.arenaTime+=dt;if(state.arenaTime>7){const unstable=state.platforms.find(q=>q.betrayal&&!q.used&&!q.gone);if(unstable&&Math.random()<.012){unstable.collapsing=.42;showToast('THE ARENA IS COLLAPSING!',850);}}
@@ -708,6 +708,7 @@
       if(p.invuln>0)p.invuln-=dt;if(state.bossFlash>0)state.bossFlash-=dt;if(state.bowCooldown>0)state.bowCooldown-=dt;
       if(state.playerShieldTime>0)state.playerShieldTime=Math.max(0,state.playerShieldTime-dt);if(state.playerShieldCooldown>0)state.playerShieldCooldown=Math.max(0,state.playerShieldCooldown-dt);updatePlayerShieldButton();
       const left=state.bossOrbs.filter(o=>o.alive).length;
+      if(state.bossShield&&left===0){state.bossShield=false;showToast('BOSS SHIELD BROKEN — ATTACK NOW!',1400);makeParticles(state.bossX+state.bossW/2,state.bossY+75,'#70eaff',24);beep(820,.16,'triangle');}
       if(state.bossAttackTimer>0)state.bossAttackTimer-=dt;
       if(state.bossAttackTimer<=0){
         const dx=(p.x+p.w/2)-(state.bossX+12),dy=(p.y+p.h/2)-(state.bossY+state.bossH*.58);
@@ -953,6 +954,7 @@
       for(const h of state.hazards) if(h.active || h.type==='spike') drawSpike(h);
       if(state.fakeCheckpoint) {ctx.fillStyle=state.fakeCheckpoint.triggered?'#e9b957':'#83e7b0';ctx.fillRect(state.fakeCheckpoint.x,420,4,50);ctx.fillRect(state.fakeCheckpoint.x,420,22,12);ctx.fillStyle='#fff';ctx.font='10px Courier New';ctx.fillText('?',state.fakeCheckpoint.x+7,430);}
       if(state.bossPhase) drawBoss(); else drawGoal();
+      if(state.endingPortal){ctx.save();ctx.shadowColor='#65eaff';ctx.shadowBlur=28;ctx.fillStyle='#153b58';ctx.fillRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.strokeStyle='#8cf4ff';ctx.lineWidth=7;ctx.strokeRect(state.portal.x,state.portal.y,state.portal.w,state.portal.h);ctx.fillStyle='#fff';ctx.font='bold 13px Courier New';ctx.fillText('THE END',state.portal.x-3,state.portal.y-12);ctx.restore();}
       drawPlayer();
       for(const a of state.particles){ctx.globalAlpha=Math.max(0,a.life);ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size);}ctx.globalAlpha=1;
       // Level banner.
