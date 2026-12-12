@@ -8,13 +8,17 @@ A self-contained 2D pixel-art troll platformer made with vanilla HTML, CSS and J
 - Start button dodges ten attempts before giving in
 - Fake looping loading screen and troll narrator
 - Eight selectable evil themes: Inferno, Toxic Waste, Frostbite, The Void, Blood Moon, Neon Night, Deep Abyss and Cursed Gold
-- Secret code panel: enter `hack1879` to unlock all 100 levels on this device
-- Evil traps: pulsing lasers, chasing spike creatures, hidden shadow spikes, reversed controls, fake exits, fake floors and moving doors
-- First boss: The False King, with five stomp hits to defeat
-- Second boss: The Impossible Devil, with instant regeneration and no victory condition
-- Full-screen landscape layout on desktop and mobile; portrait displays a rotate-device prompt
-- Touch controls for touch devices and keyboard controls for desktop
-- Locally saved progress and offline PWA caching
+- Secret code `hack1879`: unlocks all 100 levels and toggles Devil Free Mode
+- Devil Free Mode removes level traps and troll hazards, turns platforms safe, and enables free vertical flight
+- Final boss: The Regeneration Devil, with four destroyable regeneration orbs
+- Boss launches aimed fireballs; dodge them and shoot with a bow
+- Desktop boss controls: aim and shoot with left mouse click
+- Mobile boss controls: dedicated SHOOT button with automatic target aiming
+- The boss can only take damage after all regeneration orbs are destroyed
+- Full-viewport landscape layout with preserved game proportions; the camera view fits without stretching
+- Portrait displays show a rotate-device prompt
+- Touch controls for movement, jumping and flying; keyboard controls for desktop
+- Locally saved progress, theme and Devil Free Mode; offline PWA caching
 
 ## Files
 
@@ -24,17 +28,20 @@ A self-contained 2D pixel-art troll platformer made with vanilla HTML, CSS and J
 - `readme.md` — this file
 - `icon.png` — 192×192 pixel-art app icon
 
-## Play
-
-Open `index.html` in a modern browser. For PWA installation and offline caching, publish the folder to an HTTPS host such as GitHub Pages.
-
-### Controls
+## Controls
 
 - Move: `A` / `D` or `←` / `→`
 - Jump: `W`, `↑` or `Space`
+- Fly up in Devil Free Mode: `W` / `↑` / `Space`
+- Fly down in Devil Free Mode: `S` / `↓`
 - Pause: `P` or `Esc`
 - Restart: `R` or the Restart button
-- Mobile: use the on-screen left, right and jump buttons
+- Mobile: use the on-screen movement, jump/up and down buttons
+- Boss bow: left mouse click on desktop; SHOOT button on mobile
 - Rotate the device to landscape; portrait mode shows a rotation prompt
 
-Progress and theme choice are saved locally in the browser. No account, external library or remote asset is required for gameplay.
+Enter `hack1879` again to toggle Devil Free Mode off. Level unlocks remain saved. Progress and settings are stored locally in the browser.
+
+## Play
+
+Open `index.html` in a modern browser. For PWA installation and offline caching, publish the folder to an HTTPS host such as GitHub Pages.
