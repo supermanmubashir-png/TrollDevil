@@ -528,9 +528,10 @@
         if(overlaps(p,{x:shot.x,y:shot.y,w:shot.w,h:shot.h})) { die('boss'); return; }
       }
       state.bossProjectiles=state.bossProjectiles.filter(shot=>shot.life>0 && shot.x>-40 && shot.x<W+40 && shot.y>-30 && shot.y<H+30);
-      const bossRect={x:state.bossX,y:state.bossY,w:state.bossW,h:state.bossH};
+      // Only the visible top of the boss is a stomp target; its lower body is not a solid wall.
+      const bossRect={x:state.bossX+15,y:state.bossY+25,w:state.bossW-30,h:24};
       if(overlaps(p,bossRect)) {
-        const stomp=p.vy>0 && prevBottom<=state.bossY+25 && p.x+p.w>state.bossX+18 && p.x<state.bossX+state.bossW-18;
+        const stomp=p.vy>0 && prevBottom<=bossRect.y+8 && p.x+p.w>bossRect.x+4 && p.x<bossRect.x+bossRect.w-4;
         if(stomp && state.bossHitCooldown<=0) {
           p.y=state.bossY-p.h; p.vy=-10.5; p.onGround=false; state.bossHitCooldown=.65;
           if(state.bossPhase===1) {
