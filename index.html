@@ -217,10 +217,48 @@
       .touch-btn { width: 44px; height: 44px; }
       .touch-btn.jump { width: 62px; }
     }
+  
+    /* Browser install gate: the game is only shown in the installed app. */
+    #installGate { position:fixed; inset:0; z-index:20000; display:grid; place-items:center; overflow:hidden; padding:24px; background:radial-gradient(ellipse at 50% 15%,#442039 0,#171321 48%,#08080e 100%); text-align:center; }
+    html.app-installed #installGate { display:none !important; }
+    html:not(.app-installed) .shell { display:none !important; }
+    html:not(.app-installed) .orientation-notice { display:none !important; }
+    .install-copy { position:absolute; top:8vh; left:16px; right:16px; display:grid; justify-items:center; gap:12px; pointer-events:none; }
+    .install-icon { width:clamp(76px,16vw,112px); height:clamp(76px,16vw,112px); object-fit:cover; border:3px solid #ff6078; box-shadow:0 0 35px #ff365855,7px 7px 0 #08080d; image-rendering:pixelated; }
+    .install-title { margin:4px 0 0; color:#ff536b; font-size:clamp(32px,8vw,64px); line-height:.95; letter-spacing:-2px; text-shadow:4px 4px 0 #732d48; }
+    .install-kicker { color:#7bf0b0; font-size:clamp(9px,2vw,12px); letter-spacing:3px; }
+    .install-desc { max-width:440px; margin:0; color:#d2cddd; font-size:clamp(10px,2.2vw,13px); line-height:1.7; }
+    #installButton { position:absolute; left:50%; top:76%; transform:translate(-50%,-50%); width:min(330px,calc(100vw - 40px)); min-height:62px; padding:16px 18px; border:2px solid #ffda83; border-radius:5px; background:linear-gradient(135deg,#ff536b,#c72c56); color:#fff; box-shadow:0 0 28px #ff365855,6px 6px 0 #70233c; font-weight:900; font-size:clamp(13px,3vw,17px); letter-spacing:2px; animation:installPulse 1.25s ease-in-out infinite alternate; touch-action:manipulation; }
+    #installButton:active { filter:brightness(1.2); }
+    @keyframes installPulse { from { box-shadow:0 0 16px #ff365844,5px 5px 0 #70233c; } to { box-shadow:0 0 34px #ff3658aa,6px 6px 0 #70233c; } }
+    #installCounter { position:absolute; left:16px; right:16px; bottom:7vh; color:#aaa8bd; font-size:10px; letter-spacing:1px; pointer-events:none; }
+    #installHelp { position:absolute; left:18px; right:18px; bottom:14px; max-width:560px; margin:auto; color:#aaa8bd; font-size:10px; line-height:1.6; }
+    #installHelp strong { color:#ffca67; }
+    @media (max-height:520px) { .install-copy { top:3vh; gap:6px; } .install-icon { width:58px; height:58px; } .install-title { font-size:clamp(26px,6vh,42px); } .install-desc { font-size:10px; } #installButton { top:75%; min-height:48px; } #installCounter { bottom:2vh; } #installHelp { display:none; } }
+
   </style>
+  <script>
+    (() => {
+      const installed = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (installed) document.documentElement.classList.add('app-installed');
+    })();
+  </script>
 </head>
 <body>
   <div class="orientation-notice" role="status" aria-live="polite"><div class="orientation-icon">↻</div><strong>ROTATE YOUR DEVICE</strong><span>TROLL DEVIL only plays in landscape.</span></div>
+  
+  <section id="installGate" aria-label="Install Troll Devil">
+    <div class="install-copy">
+      <img class="install-icon" src="icon.png" alt="Troll Devil app icon">
+      <div class="install-kicker">A VERY UNFAIR ADVENTURE</div>
+      <h1 class="install-title">TROLL<br>DEVIL</h1>
+      <p class="install-desc">100 levels. One tiny hero. Install the game to enter the chaos. This button has a little escape plan.</p>
+    </div>
+    <button id="installButton" type="button">⬇ INSTALL TROLL DEVIL</button>
+    <div id="installCounter" aria-live="polite">THE INSTALL BUTTON IS HIDING… 20 DODGES LEFT</div>
+    <div id="installHelp">Install the app to play. <strong>Already installed?</strong> Open Troll Devil from your home screen.</div>
+  </section>
+
   <main class="shell">
     </header>
 
@@ -979,5 +1017,97 @@
     }
   })();
   </script>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      if (root.classList.contains('app-installed')) return;
+      const button = document.getElementById('installButton');
+      const counter = document.getElementById('installCounter');
+      const help = document.getElementById('installHelp');
+      const gate = document.getElementById('installGate');
+      if (!button || !gate) return;
+      let dodges = 0;
+      let deferredInstall = null;
+      const totalDodges = 20;
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstall = event;
+        button.textContent = dodges >= totalDodges ? '⬇ INSTALL TROLL DEVIL' : '⬇ INSTALL TROLL DEVIL';
+      });
+      window.addEventListener('appinstalled', () => {
+        button.textContent = 'INSTALLED!';
+        counter.textContent = 'TROLL DEVIL INSTALLED — OPEN IT FROM YOUR HOME SCREEN';
+      });
+
+      function dodge() {
+        if (dodges >= totalDodges) return;
+        dodges++;
+        const rect = button.getBoundingClientRect();
+        const margin = 18;
+        const halfW = rect.width / 2;
+        const halfH = rect.height / 2;
+        const minX = Math.min(innerWidth - halfW - margin, halfW + margin);
+        const maxX = Math.max(halfW + margin, innerWidth - halfW - margin);
+        const minY = Math.min(innerHeight - halfH - margin, halfH + margin);
+        const maxY = Math.max(halfH + margin, innerHeight - halfH - margin);
+        let x = innerWidth / 2, y = innerHeight * .76;
+        for (let tries = 0; tries < 16; tries++) {
+          x = minX + Math.random() * Math.max(0, maxX - minX);
+          y = minY + Math.random() * Math.max(0, maxY - minY);
+          if (Math.hypot(x - (rect.left + halfW), y - (rect.top + halfH)) > 120) break;
+        }
+        button.style.left = x + 'px';
+        button.style.top = y + 'px';
+        button.style.transform = 'translate(-50%,-50%)';
+        if (dodges < totalDodges) {
+          counter.textContent = 'DODGE ' + dodges + ' / ' + totalDodges + ' — ' + (totalDodges - dodges) + ' LEFT!';
+        } else {
+          button.classList.add('caught');
+          button.textContent = 'YOU CAUGHT IT — INSTALL NOW';
+          button.style.animation = 'none';
+          button.style.borderColor = '#7bf0b0';
+          counter.textContent = '20 DODGES COMPLETE. THE BUTTON HAS SURRENDERED.';
+        }
+      }
+
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && dodges < totalDodges) dodge();
+      });
+      button.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' && dodges < totalDodges) {
+          event.preventDefault();
+          dodge();
+        }
+      });
+      button.addEventListener('click', async event => {
+        if (dodges < totalDodges) {
+          if (event.detail === 0) dodge();
+          return;
+        }
+        if (deferredInstall) {
+          const promptEvent = deferredInstall;
+          deferredInstall = null;
+          try {
+            await promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice?.outcome === 'accepted') {
+              counter.textContent = 'INSTALL ACCEPTED — LAUNCH TROLL DEVIL FROM YOUR HOME SCREEN.';
+              button.textContent = 'INSTALLING…';
+            } else {
+              counter.textContent = 'INSTALL CANCELLED. THE DEVIL WILL WAIT.';
+            }
+          } catch {
+            counter.textContent = 'USE YOUR BROWSER MENU TO INSTALL TROLL DEVIL.';
+          }
+        } else {
+          help.innerHTML = '<strong>HOW TO INSTALL:</strong> Open your browser menu (⋮ or Share), choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>, then launch Troll Devil from your home screen. The install option depends on your browser.';
+          counter.textContent = 'YOUR BROWSER DOES NOT OFFER A DIRECT INSTALL PROMPT HERE.';
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
