@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101018">
-  <meta name="description" content="TROLL DEVIL — a mischievous pixel-art platform game with 55 levels.">
+  <meta name="description" content="TROLL DEVIL — a mischievous pixel-art platform game with 100 troll-filled levels.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -41,7 +41,7 @@
     .game-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; background: linear-gradient(90deg, #232236, #171722); border-bottom: 1px solid #444258; font-size: 12px; }
     .game-head span { color: var(--muted); }
     .game-head strong { color: var(--gold); }
-    .stage { position: relative; background: #171727; aspect-ratio: 16 / 9; min-height: 240px; }
+    .stage { position: relative; width: 100%; background: #171727; aspect-ratio: 16 / 9; min-height: 0; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
     .screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #0c0c16bd, #131321eF); text-align: center; }
     .screen.hidden { display: none; }
@@ -52,7 +52,8 @@
     .primary { min-width: 180px; padding: 14px 20px; border: 2px solid #ff9b82; background: #e9435d; box-shadow: 5px 5px 0 #77263e; font-weight: 900; letter-spacing: 2px; transition: transform .12s, filter .12s; }
     .primary:hover { filter: brightness(1.12); }
     .primary:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #77263e; }
-    .start-wrap { position: relative; min-height: 58px; display: grid; place-items: center; margin: 10px 0; }
+    .start-wrap { position: relative; width: min(100%, 360px); height: 104px; min-height: 104px; margin: 10px auto; }
+    #startButton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(220px, calc(100% - 12px)); touch-action: manipulation; }
     .menu-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .menu-link { padding: 9px 11px; border: 1px solid #4b465e; background: #252333; font-size: 10px; }
     .menu-link:hover { border-color: var(--mint); }
@@ -63,6 +64,7 @@
     .loading-message { min-height: 18px; margin-top: 12px; color: var(--muted); font-size: 10px; }
     .bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #171722; border-top: 1px solid #424155; font-size: 10px; color: var(--muted); }
     .bottom-bar strong { color: var(--mint); }
+    .complete-stats { color: var(--gold); font-size: 11px; line-height: 1.7; margin: 8px 0 16px; }
     .narrator { display: flex; align-items: center; gap: 9px; margin-top: 12px; min-height: 54px; padding: 10px 13px; border: 1px solid #48445c; background: #191824; box-shadow: 4px 4px 0 #08080d; }
     .narrator-face { flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center; background: #4a2033; border: 1px solid #ff6b78; font-size: 19px; }
     .narrator-label { color: var(--red); font-size: 9px; letter-spacing: 1px; margin-bottom: 4px; }
@@ -88,14 +90,27 @@
     .toast { position: absolute; z-index: 4; left: 50%; top: 12%; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; padding: 10px 14px; color: #17131b; background: var(--gold); border: 2px solid #fff0b4; font-size: 11px; font-weight: bold; text-align: center; transition: opacity .2s, transform .2s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (min-width: 641px) and (min-height: 600px) {
+      .shell { width: min(1080px, calc(100vw - 36px), calc((100vh - 270px) * 1.7778)); }
+    }
     @media (max-width: 640px) {
-      body { padding: 8px; align-items: start; }
+      body { padding: 6px; align-items: start; }
+      .shell { width: 100%; }
       .topbar { margin-bottom: 8px; }
+      .brand { gap: 8px; }
       .brand-mark { width: 35px; height: 35px; }
       .mini-btn { padding: 8px 9px; font-size: 9px; }
       .game-head { padding: 8px; font-size: 10px; }
-      .stage { min-height: 210px; }
-      .bottom-bar { font-size: 9px; }
+      .stage { min-height: 0; }
+      .screen { padding: 6px; overflow-y: auto; }
+      .menu-card { padding: 8px 10px; }
+      .game-title { font-size: clamp(27px, 6.5vw, 38px); margin: 4px 0 2px; }
+      .subtitle { font-size: 9px; line-height: 1.3; margin: 5px auto 6px; }
+      .primary { min-width: 0; padding: 10px 14px; font-size: 11px; }
+      .start-wrap { height: 60px; min-height: 60px; margin: 2px auto; }
+      .menu-links { margin-top: 4px; gap: 5px; }
+      .menu-link { padding: 7px 8px; font-size: 9px; }
+      .bottom-bar { font-size: 9px; gap: 6px; padding: 8px; }
       .touch-controls { display: flex; }
       .control-help { display: none; }
       .controls { justify-content: space-between; }
@@ -137,8 +152,8 @@
           <div class="menu-card">
             <div class="eyebrow">A VERY UNFAIR ADVENTURE</div>
             <div class="game-title">TROLL<br>DEVIL</div>
-            <p class="subtitle">55 levels. One tiny hero. Absolutely no reason to trust the floor.</p>
-            <div class="start-wrap"><button class="primary" id="startButton" type="button">▶ START GAME</button></div>
+            <p class="subtitle">100 levels. One tiny hero. Absolutely no reason to trust the floor.</p>
+            <div class="start-wrap" id="startWrap"><button class="primary" id="startButton" type="button">▶ START GAME</button></div>
             <div class="menu-links">
               <button class="menu-link" id="menuLevels" type="button">LEVEL SELECT</button>
               <button class="menu-link" id="howButton" type="button">HOW TO PLAY</button>
@@ -156,6 +171,19 @@
           </div>
         </section>
 
+        <section class="screen hidden" id="completeScreen">
+          <div class="menu-card">
+            <div class="eyebrow">IMPOSSIBLE? APPARENTLY NOT.</div>
+            <div class="game-title">YOU<br>WIN</div>
+            <p class="subtitle">You conquered all 100 levels. The narrator has officially run out of excuses.</p>
+            <div class="complete-stats" id="completedStats">100 / 100 LEVELS · 0 DEATHS</div>
+            <div class="menu-links">
+              <button class="primary" id="replayButton" type="button">PLAY AGAIN</button>
+              <button class="menu-link" id="completeLevels" type="button">LEVEL SELECT</button>
+            </div>
+          </div>
+        </section>
+
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
         <section class="modal hidden" id="modal">
@@ -169,7 +197,7 @@
       </div>
       <div class="bottom-bar">
         <div>MODE: <strong id="modeLabel">MENU</strong></div>
-        <div>LEVELS: <strong>55</strong> · AUTOSAVE: <strong>ON</strong></div>
+        <div>LEVELS: <strong>100</strong> · AUTOSAVE: <strong>ON</strong></div>
         <div>TRUST NOTHING.</div>
       </div>
     </section>
@@ -200,7 +228,7 @@
     const canvas = $('game');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
-    const TOTAL_LEVELS = 55;
+    const TOTAL_LEVELS = 100;
     const WORLD_NAMES = ['THE EASY LIE', 'SPIKE GARDEN', 'WOBBLY RUINS', 'BACKWARDS LAND', 'DEVIL\'S BASEMENT'];
     const PALETTES = [
       {sky:'#24223a', far:'#38314d', ground:'#5c526b', top:'#b0a0a9', accent:'#ff6575'},
@@ -229,14 +257,14 @@
       player:{x:55,y:420,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:0,wasGround:false},
       platforms:[], hazards:[], particles:[], goal:{x:875,y:410,w:42,h:60,visible:true,moved:false},
       checkpoint:null, fakeCheckpoint:null, gravity:0.58, gravitySign:1, gravityFlip:0,
-      levelClock:0, fakeWin:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
+      levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
       world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0
     };
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
     function levelConfig(n) {
-      const world = Math.floor((n-1)/11);
-      const local = (n-1)%11;
+      const world = Math.floor((n-1)/20);
+      const local = (n-1)%20;
       const difficulty = n / TOTAL_LEVELS;
       const p = [
         {x:0,y:470,w:205,h:70,type:'solid'},
@@ -297,7 +325,7 @@
       updateHud();
     }
     function updateHud() {
-      $('worldLabel').textContent=String(Math.floor((state.level-1)/11)+1);
+      $('worldLabel').textContent=String(Math.floor((state.level-1)/20)+1);
       $('levelLabel').textContent=String(state.level).padStart(2,'0');
       $('deathLabel').textContent=String(state.deaths);
       $('bestLabel').textContent=String(state.best).padStart(2,'0');
@@ -322,10 +350,10 @@
       state.goal={x:875,y:410,w:42,h:60,visible:true,moved:false};
       state.player={x:55,y:420,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:.8,wasGround:false};
       state.checkpoint=null; state.fakeCheckpoint=config.fakeCheckpoint?{x:600,y:385,triggered:false}:null;
-      state.gravityFlip=0; state.gravityTripped=false; state.levelClock=0; state.fakeWin=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
+      state.gravityFlip=0; state.gravityTripped=false; state.levelClock=0; state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
       state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
       $('game').focus?.(); updateHud();
-      $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden');
+      $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
       setNarrator('progress', n===1?'Welcome to level one. It is definitely the easiest.':'Level '+n+'. I made this one especially unfair.');
       beep(520,.08);
     }
@@ -356,16 +384,30 @@
       requestAnimationFrame(loadingFrame);
     }
     function beginFromMenu() { startGame(1); }
-    function evadeStart(e) {
-      if(state.screen!=='menu' || state.startEscapes>=5) return;
-      const btn=$('startButton'); const wrap=btn.parentElement; const rect=wrap.getBoundingClientRect();
-      const stageRect=$('stage').getBoundingClientRect();
-      const maxX=Math.max(0,stageRect.width-rect.width-36); const maxY=Math.max(0,stageRect.height-rect.height-25);
-      const dx=(Math.random()>.5?1:-1)*(28+Math.random()*Math.min(120,maxX+1));
-      const dy=(Math.random()>.5?1:-1)*(18+Math.random()*Math.min(75,maxY+1));
-      btn.style.transform=`translate(${Math.max(-maxX/3,Math.min(maxX/3,dx))}px,${Math.max(-maxY/3,Math.min(maxY/3,dy))}px)`;
-      state.startEscapes++; setNarrator('start'); beep(240+state.startEscapes*35,.045);
-      if(state.startEscapes===5) { btn.textContent='OKAY, CLICK ME'; btn.style.transform='none'; setNarrator('start','Fine. You caught me. Do not get comfortable.'); }
+    function evadeStart() {
+      if(state.screen!=='menu' || state.startEscapes>=10) return;
+      const btn=$('startButton'); const wrap=$('startWrap');
+      const maxX=Math.max(0,wrap.clientWidth-btn.offsetWidth);
+      const maxY=Math.max(0,wrap.clientHeight-btn.offsetHeight);
+      const x=Math.round(Math.random()*maxX);
+      const y=Math.round(Math.random()*maxY);
+      btn.style.left=x+'px'; btn.style.top=y+'px'; btn.style.transform='none';
+      state.startEscapes++; setNarrator('start'); beep(240+state.startEscapes*24,.045);
+      if(state.startEscapes>=10) {
+        btn.textContent='I GIVE UP. CLICK ME';
+        btn.style.left='50%'; btn.style.top='50%'; btn.style.transform='translate(-50%, -50%)';
+        setNarrator('start','TEN escapes. Fine. You may finally play.');
+      }
+    }
+    function finishGame() {
+      state.unlocked=TOTAL_LEVELS; state.best=TOTAL_LEVELS; saveProgress();
+      state.screen='complete'; state.running=false; state.paused=false;
+      state.keys.left=state.keys.right=state.keys.jump=false;
+      $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden');
+      $('completeScreen').classList.remove('hidden');
+      $('completedStats').textContent=`100 / 100 LEVELS CLEARED · ${state.deaths} DEATHS`;
+      updateHud(); setNarrator('win','100 LEVELS. You actually defeated me. I need a new hobby.');
+      beep(880,.22,'triangle');
     }
 
     function startPlaying() { resetLevel(1); }
@@ -382,16 +424,11 @@
     }
     function nextLevel() {
       if(state.level>=TOTAL_LEVELS) {
-        state.screen='complete'; state.running=false; updateHud(); $('menuScreen').classList.remove('hidden');
-        $('menuScreen').querySelector('.eyebrow').textContent='IMPOSSIBLE? APPARENTLY NOT.';
-        $('menuScreen').querySelector('.game-title').innerHTML='YOU<br>WIN';
-        $('menuScreen').querySelector('.subtitle').textContent='You beat all 55 levels. The narrator is pretending not to be impressed.';
-        $('startButton').textContent='PLAY AGAIN'; $('startButton').style.transform='none'; state.startEscapes=5;
-        setNarrator('win','You beat all 55 levels. I am uninstalling myself.'); return;
+        finishGame(); return;
       }
       state.unlocked=Math.max(state.unlocked,state.level+1); state.best=Math.max(state.best,state.level+1); saveProgress();
-      if(state.level%10===0 && !state.fakeWin) {
-        state.fakeWin=true; state.fakeWinTimer=1.5; state.player.x=Math.max(500,state.goal.x-state.player.w-85); showToast('LEVEL COMPLETE! 🎉',1400); setNarrator('win'); return;
+      if(state.level%10===0 && !state.fakeWinUsed) {
+        state.fakeWinUsed=true; state.fakeWin=true; state.fakeWinTimer=1.5; state.player.x=Math.max(500,state.goal.x-state.player.w-85); showToast('LEVEL COMPLETE! 🎉',1400); setNarrator('win'); return;
       }
       const n=state.level+1; resetLevel(n); showToast('LEVEL '+n+' — GOOD LUCK. YOU WILL NEED IT.',1600); beep(660,.1);
     }
@@ -560,8 +597,10 @@
       const release=e=>{e.preventDefault();setKey(key,false);};
       btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',()=>setKey(key,false));
     });
-    $('startButton').addEventListener('pointerenter',evadeStart);
-    $('startButton').addEventListener('click',()=>{if(state.startEscapes<5){evadeStart();return;}beginFromMenu();});
+    $('startButton').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse' && state.screen==='menu') evadeStart();});
+    $('startButton').addEventListener('click',()=>{if(state.startEscapes<10){evadeStart();return;}beginFromMenu();});
+    $('replayButton').addEventListener('click',()=>startGame(1));
+    $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','You earned all 100 levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
     $('levelsTop').addEventListener('click',()=>openModal('LEVEL SELECT','Choose any unlocked level. The later ones are probably a mistake.'));
     $('modalClose').addEventListener('click',closeModal);
