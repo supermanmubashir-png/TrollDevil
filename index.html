@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101018">
-  <meta name="description" content="TROLL DEVIL — a mischievous pixel-art platform game with 100 troll-filled levels.">
+  <meta name="description" content="TROLL DEVIL — 200 levels, 20 themed systems and two boss battles.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -339,7 +339,7 @@
       </div>
       <div class="bottom-bar">
         <div>MODE: <strong id="modeLabel">MENU</strong></div>
-        <div>LEVELS: <strong>100</strong> · AUTOSAVE: <strong>ON</strong></div>
+        <div>LEVELS: <strong>200</strong> · AUTOSAVE: <strong>ON</strong></div>
         <div>TRUST NOTHING.</div>
       </div>
     </section>
@@ -353,7 +353,6 @@
       <div class="dock-side dock-left" aria-label="Movement controls">
         <button class="touch-btn move-btn" data-key="left" type="button" aria-label="Move left">◀</button>
         <button class="touch-btn move-btn" data-key="right" type="button" aria-label="Move right">▶</button>
-        <button class="touch-btn shield-btn" id="playerShieldButton" type="button" aria-label="Activate player shield">🛡 SHIELD</button>
       </div>
       <nav class="game-tools" aria-label="Game options">
         <button class="tool-btn" id="levelsTop" type="button">LEVELS</button>
@@ -367,6 +366,7 @@
       <div class="dock-side dock-right" aria-label="Action controls">
         <button class="touch-btn jump" data-key="jump" type="button" aria-label="Jump or fly up">JUMP</button>
         <button class="touch-btn down" data-key="down" type="button" aria-label="Fly down">▼</button>
+        <button class="touch-btn shield-btn" id="playerShieldButton" type="button" aria-label="Hold to use player shield">HOLD 🛡</button>
         <button class="touch-btn shoot hidden" id="mobileShoot" type="button" aria-label="Shoot arrow">SHOOT 🏹</button>
       </div>
     </div>
@@ -379,7 +379,7 @@
     const canvas = $('game');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
-    const TOTAL_LEVELS = 100;
+    const TOTAL_LEVELS = 200;
     const SYSTEMS = [
       {name:'HAUNTED RUINS',theme:'Haunted Purple',game:{sky:'#171329',far:'#38274e',ground:'#58406f',top:'#b48bd0',accent:'#d49cff'},tricks:['Fake Wall','Invisible Bridge','Moving Tombstone','False Safe Zone','Vanishing Bridge','Gravity Chamber','Fake Checkpoint','Crawling Spikes','Rotating Ruins','Fake Exit']},
       {name:'GLITCH DIMENSION',theme:'Neon Glitch',game:{sky:'#071b2c',far:'#123d5b',ground:'#17627a',top:'#62e9e7',accent:'#ff59d6'},tricks:['Reversed Controls','Delayed Jump','Fake Jump Prompt','Inverted Route','Slippery Floor','Fake Pause Signal','Shifting Controls','Screen Glitch','False Loading Gate','Teleporting Exit']},
@@ -390,7 +390,17 @@
       {name:'DISASTER WORLD',theme:'Storm Blue',game:{sky:'#07172b',far:'#163c66',ground:'#285b85',top:'#83c9e8',accent:'#a9efff'},tricks:['Meteor Shower','Rising Hazard','Flood Pulse','Blackout','Moving Terrain','Dense Fog','Wind Gusts','Falling Meteor Platforms','Earthquake','Gravity Storm']},
       {name:'ENDLESS MAZE',theme:'Maze Orange',game:{sky:'#241307',far:'#593016',ground:'#814523',top:'#e49b4e',accent:'#ffd16a'},tricks:['Shifting Layout','False Level Number','Backward Route','Repeating Trap Room','Incomplete Finish','Fake Shortcut','Moving Finish Line','Warping Checkpoint','Decoy Guardian','Bonus Trap']},
       {name:'REALITY BREAKER',theme:'Distorted Rainbow',game:{sky:'#160c29',far:'#3a205c',ground:'#624079',top:'#c08be8',accent:'#ff76d6'},tricks:['Fake Update Alert','Fake Developer Note','Return Door','Treasure Maze','Disappearing Exit','Fake Code Hint','Victory Imitation','Darkness Trial','Room Rearrangement','Surprise Gauntlet']},
-      {name:'ABSOLUTE EVIL',theme:'Ultimate Black & Red',game:{sky:'#09070e',far:'#35101d',ground:'#5b182b',top:'#c33e52',accent:'#ff425f'},tricks:['No Safe Corner','Accelerated Enemies','Double Trap Cycle','Random Arena Hazard','Limited Safe Windows','Complex Orb Pattern','Shifting Arena','Trap Combination','Secret Trial','The Final Deception']}
+      {name:'ABSOLUTE EVIL',theme:'Ultimate Black & Red',game:{sky:'#09070e',far:'#35101d',ground:'#5b182b',top:'#c33e52',accent:'#ff425f'},tricks:['No Safe Corner','Accelerated Enemies','Double Trap Cycle','Random Arena Hazard','Limited Safe Windows','Complex Orb Pattern','Shifting Arena','Trap Combination','Secret Trial','The Final Deception']},
+      {name:'FROSTBITE CITADEL',theme:'Glacier Cyan',game:{sky:'#081b2b',far:'#174b66',ground:'#32758a',top:'#a9f4f4',accent:'#d7ffff'},tricks:["Cracking Ice","Snowblind Gust","Frozen Switches","Icicle Rain","Sliding Ice Maze","False Warmth","Frostbite Floor","Mirror Ice","Avalanche Chase","Frozen Exit"]},
+      {name:'TOXIC LABYRINTH',theme:'Toxic Acid',game:{sky:'#0b1c0d',far:'#24451d',ground:'#477b27',top:'#b6ed48',accent:'#e4ff52'},tricks:["Acid Drips","Poison Fog","Mutating Platforms","Toxic Conveyor","Fake Antidote","Slime Bounce","Radioactive Doors","Acid Flood","Contaminated Checkpoint","Greenhouse Trap"]},
+      {name:'CLOCKWORK HELL',theme:'Clockwork Copper',game:{sky:'#211711',far:'#5b3922',ground:'#81512e',top:'#e6a45a',accent:'#ffd28a'},tricks:["Clock Reversal","Timed Gears","Pendulum Hall","Ticking Floor","False Countdown","Gear Crusher","Time Skip","Rusty Lift","Clockwork Clone","Midnight Bell"]},
+      {name:'ABYSSAL OCEAN',theme:'Deep Sea Blue',game:{sky:'#031321',far:'#06405a',ground:'#12647a',top:'#56c5cf',accent:'#8ff8e7'},tricks:["Rising Tide","Pressure Waves","Dark Current","Phantom Jellyfish","Crushing Depth","Bubble Decoys","Whirlpool Pull","Sunken Bridge","Drowned Controls","Abyss Gate"]},
+      {name:'INFERNAL CARNIVAL',theme:'Carnival Magenta',game:{sky:'#210a22',far:'#571c51',ground:'#812a72',top:'#ed75bd',accent:'#ffe16a'},tricks:["Rigged Ring Toss","Clown Decoys","Laughing Floor","Mirror Tent","Fake Prize","Spinning Carousel","Popcorn Mines","Funhouse Mirror","Ticket Trap","Carnival Shutdown"]},
+      {name:'BROKEN REALMS',theme:'Fractured Prism',game:{sky:'#171329',far:'#3e315e',ground:'#67518b',top:'#b9a2ed',accent:'#85f3ff'},tricks:["Split Reality","Portal Shuffle","Duplicate Room","Upside Down Hall","False Dimension","Phase Platforms","Broken Gravity","Reality Echo","World Swap","Fracture Collapse"]},
+      {name:'DRAGON WASTES',theme:'Dragonfire Orange',game:{sky:'#230d08',far:'#68230f',ground:'#8e3b19',top:'#f49a42',accent:'#ffe18a'},tricks:["Dragon Breath","Ashfall","Scorching Trail","Wing Gust","Fake Dragon Egg","Molten Cracks","Firestorm","Burning Bridges","Dragon Shadow","Wyrm Chase"]},
+      {name:'PHANTOM METROPOLIS',theme:'Midnight Neon',game:{sky:'#080d22',far:'#1c2857',ground:'#354b85',top:'#8ea9ff',accent:'#f38bff'},tricks:["Phantom Traffic","Vanishing Streets","Neon Decoys","Rooftop Shift","Hologram Signs","Ghost Train","Power Blackout","False Safehouse","Skyline Collapse","Midnight Pursuit"]},
+      {name:'VOID EMPEROR',theme:'Void Violet',game:{sky:'#080410',far:'#24103c',ground:'#3f1d61',top:'#a66be8',accent:'#e2a6ff'},tricks:["Void Siphon","Dark Matter","Gravity Well","Null Platforms","Echo Enemies","Void Pulse","Silent Traps","Shadow Rift","Emperor’s Maze","Crown of Lies"]},
+      {name:'APOCALYPSE CORE',theme:'Apocalypse Gold',game:{sky:'#16070b',far:'#4b1018',ground:'#75202a',top:'#e05a4f',accent:'#ffe08a'},tricks:["Worldquake","Solar Flare","Meteor Wall","Core Overload","Final Collapse","Chaos Rotation","Endless Pursuit","Last Safe Tile","False Ending","The Ultimate Betrayal"]}
     ];
     const WORLD_NAMES = SYSTEMS.map(s=>s.name);
     const PALETTES = [
@@ -437,7 +447,7 @@
       bossPhase:0, bossHp:0, bossMaxHp:0, bossX:760, bossY:300, bossW:120, bossH:130,
       bossAttackTimer:0, bossProjectiles:[], bossHitCooldown:0, bossTransitionTimer:0,
       bossFlash:0, bossOriginX:760, bossOrbs:[], bossArrows:[], bossDefeated:false, bowCooldown:0, devMode:false,
-      playerShieldTime:0, playerShieldCooldown:0, bossShield:true, bossShieldPhase:0, shadowTimer:2.8, shadowProjectiles:[], fakeChest:{x:250,y:420,triggered:false}, fakeDoor:{x:470,y:305,triggered:false}, endingPortal:false, portal:{x:835,y:345,w:70,h:125}, arenaTime:0
+      playerShieldTime:0, playerShieldCooldown:0, playerShieldHeld:false, bossStage:0, bossShield:true, bossShieldPhase:0, shadowTimer:2.8, shadowProjectiles:[], fakeChest:{x:250,y:420,triggered:false}, fakeDoor:{x:470,y:305,triggered:false}, endingPortal:false, portal:{x:835,y:345,w:70,h:125}, arenaTime:0
     };
 
     function rand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
