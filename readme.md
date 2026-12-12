@@ -53,3 +53,12 @@ The game now uses a fullscreen landscape layout with no top header. A floating b
 
 - Desktop: use keyboard movement and the bottom dock; left-click aims and shoots during the boss fight.
 - Mobile: use the left-side arrows to move and the right-side buttons to jump, fly down or shoot during the boss fight.
+
+
+## Browser installation screen
+
+- Opening Troll Devil in a normal browser tab shows only the install screen; the game itself is shown when launched as an installed PWA.
+- The install button dodges 20 times, then stops moving so it can be selected.
+- Browsers that support the PWA install prompt show their native install confirmation.
+- If the browser does not expose a direct install prompt, the screen explains how to use the browser menu's **Install app** or **Add to Home Screen** option.
+- After installing, launch Troll Devil from the device's home screen.
