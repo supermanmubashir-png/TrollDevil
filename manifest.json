@@ -1,11 +1,11 @@
 {
   "name": "TROLL DEVIL",
   "short_name": "Troll Devil",
-  "description": "A mischievous 2D pixel-art platform game with 55 troll levels.",
+  "description": "A mischievous 2D pixel-art platform game with 100 troll-filled levels.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#101018",
   "theme_color": "#101018",
   "icons": [
