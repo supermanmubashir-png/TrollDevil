@@ -618,7 +618,9 @@
       state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
       $('game').focus?.(); updateHud();
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
-      setNarrator('progress', n%10===1?'WELCOME TO '+SYSTEMS[config.world].name+' — THEME: '+SYSTEMS[config.world].theme+'.':'LEVEL '+n+' · '+config.trickName+'. I made this one especially unfair.');\n      if(n%10===1) showToast('SYSTEM '+(config.world+1)+'/10: '+SYSTEMS[config.world].name+' · '+SYSTEMS[config.world].theme,2200);\n      else showToast('NEW TROLL: '+config.trickName.toUpperCase(),1300);
+      setNarrator('progress', n%10===1?'WELCOME TO '+SYSTEMS[config.world].name+' — THEME: '+SYSTEMS[config.world].theme+'.':'LEVEL '+n+' · '+config.trickName+'. I made this one especially unfair.');
+      if(n%10===1) showToast('SYSTEM '+(config.world+1)+'/10: '+SYSTEMS[config.world].name+' · '+SYSTEMS[config.world].theme,2200);
+      else showToast('NEW TROLL: '+config.trickName.toUpperCase(),1300);
       beep(520,.08);
     }
     function requestLandscape() {
@@ -828,7 +830,8 @@
       state.jumpQueued=false;p.vy+=g;p.vy=Math.max(-14,Math.min(14,p.vy));p.y+=p.vy;}
       // Platform motion and collision.
       for(const plat of (state.devMode?[]:state.platforms)) {
-        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }\n        if(config.trick===8&&plat.type!=='moving'){if(plat.baseY==null)plat.baseY=plat.y;plat.y=plat.baseY+Math.sin(state.levelClock*2.2+plat.phase)*5;}
+        if(plat.type==='moving') { plat.x=plat.baseX+Math.sin(state.levelClock*(1.65+config.world*.08)+plat.phase)*(42+config.world*2); }
+        if(config.trick===8&&plat.type!=='moving'){if(plat.baseY==null)plat.baseY=plat.y;plat.y=plat.baseY+Math.sin(state.levelClock*2.2+plat.phase)*5;}
         if(plat.type==='fake' && plat.collapsing>0) { plat.collapsing-=dt; if(plat.collapsing<=0) plat.gone=true; }
         if(plat.gone) continue;
         const rect={x:plat.x,y:plat.y,w:plat.w,h:plat.h};
@@ -845,14 +848,19 @@
       if(!state.devMode&&(p.y>H+35 || p.y<-100)) { die('fall'); return; }
       // Triggered pop-up traps and sneaky spikes.
       for(const h of state.hazards) {
-        if(h.type==='meteor'){h.y+=h.vy*(1+config.world*.08);if(h.y>H+30){h.y=-35;h.x=100+rand(state.levelClock+h.x)*720;} }\n        if(h.moving){h.x=h.baseX+Math.sin(state.levelClock*2.5+h.phase)*85;}\n        if(h.type==='decoy'&&!h.active&&p.x>h.x-75){h.active=true;showToast('THAT CHEST WAS A TRAP!',1000);setNarrator('fake','The treasure had other plans.');}\n        if(h.type==='pop' && !h.active && Math.abs((p.x+p.w/2)-(h.x+h.w/2))<62) { h.timer+=dt; if(h.timer>.35) {h.active=true;makeParticles(h.x,h.y,'#ff6879',7);setNarrator('fake','The floor has a little surprise for you.');} }
+        if(h.type==='meteor'){h.y+=h.vy*(1+config.world*.08);if(h.y>H+30){h.y=-35;h.x=100+rand(state.levelClock+h.x)*720;} }
+        if(h.moving){h.x=h.baseX+Math.sin(state.levelClock*2.5+h.phase)*85;}
+        if(h.type==='decoy'&&!h.active&&p.x>h.x-75){h.active=true;showToast('THAT CHEST WAS A TRAP!',1000);setNarrator('fake','The treasure had other plans.');}
+        if(h.type==='pop' && !h.active && Math.abs((p.x+p.w/2)-(h.x+h.w/2))<62) { h.timer+=dt; if(h.timer>.35) {h.active=true;makeParticles(h.x,h.y,'#ff6879',7);setNarrator('fake','The floor has a little surprise for you.');} }
         if(h.type==='sneaky' && !h.active && p.x>h.x-55) { h.active=true; setNarrator('fake','That spike was hiding. Like a professional.'); }
         if(h.type==='shadow' && !h.active && p.x>h.x-42) { h.active=true; setNarrator('fake','You walked right into the shadow. Impressive.'); }
-        if(h.type==='ceiling' && Math.abs(p.x-h.x)<70) h.active=true;\n        if(h.type==='gravityMark'&&p.x>h.x-30&&!h.active){h.active=true;state.gravityFlip=.65;p.vy=-8;showToast('GRAVITY HAS LEFT THE CHAT.',1000);}
+        if(h.type==='ceiling' && Math.abs(p.x-h.x)<70) h.active=true;
+        if(h.type==='gravityMark'&&p.x>h.x-30&&!h.active){h.active=true;state.gravityFlip=.65;p.vy=-8;showToast('GRAVITY HAS LEFT THE CHAT.',1000);}
         if(h.type==='laser') { h.timer+=dt; h.active=(h.timer%2.4)<1.15; }
         if(h.type==='chaser' && !h.active && p.x>h.x-240) { h.active=true; setNarrator('fake','That little thing is following you. RUN.'); }
         if(h.type==='chaser' && h.active) h.x+=Math.sign((p.x+p.w/2)-(h.x+h.w/2))*1.15;
-        if(h.type==='wall'&&overlaps(p,h)){if(prevX+p.w<=h.x+8)p.x=h.x-p.w;else if(prevX>=h.x+h.w-8)p.x=h.x+h.w;}\n        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling'||h.type==='shadow'||h.type==='laser'||h.type==='chaser'||h.type==='decoy'||h.type==='meteor') {
+        if(h.type==='wall'&&overlaps(p,h)){if(prevX+p.w<=h.x+8)p.x=h.x-p.w;else if(prevX>=h.x+h.w-8)p.x=h.x+h.w;}
+        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling'||h.type==='shadow'||h.type==='laser'||h.type==='chaser'||h.type==='decoy'||h.type==='meteor') {
           if(h.active && overlaps(p,{x:h.x+2,y:h.y+2,w:h.w-4,h:h.h-2})) { die(h.type==='laser'?'laser':h.type==='chaser'?'chaser':'spikes'); return; }
         }
       }
@@ -918,7 +926,13 @@
       } else if(h.type==='shadow') {
         ctx.fillStyle='#120d1b';
         for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+6,h.y);ctx.lineTo(x+12,h.y+h.h);ctx.fill();}
-      } else if(h.type==='meteor') {\n        ctx.save();ctx.shadowColor='#ff8b43';ctx.shadowBlur=16;ctx.fillStyle='#ff713d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe6a1';ctx.fillRect(h.x+5,h.y+4,5,7);ctx.restore();\n      } else if(h.type==='wall') {\n        ctx.fillStyle='#130e20';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#c18cff';ctx.fillRect(h.x+5,h.y+8,4,h.h-16);\n      } else if(h.type==='decoy') {\n        ctx.fillStyle='#b47a2d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe18a';ctx.fillRect(h.x+8,h.y+4,h.w-16,5);\n      } else if(h.type==='ceiling') {
+      } else if(h.type==='meteor') {
+        ctx.save();ctx.shadowColor='#ff8b43';ctx.shadowBlur=16;ctx.fillStyle='#ff713d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe6a1';ctx.fillRect(h.x+5,h.y+4,5,7);ctx.restore();
+      } else if(h.type==='wall') {
+        ctx.fillStyle='#130e20';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#c18cff';ctx.fillRect(h.x+5,h.y+8,4,h.h-16);
+      } else if(h.type==='decoy') {
+        ctx.fillStyle='#b47a2d';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.fillStyle='#ffe18a';ctx.fillRect(h.x+8,h.y+4,h.w-16,5);
+      } else if(h.type==='ceiling') {
         ctx.fillStyle='#e7d6e4';for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y);ctx.lineTo(x+6,h.y+h.h);ctx.lineTo(x+12,h.y);ctx.fill();}
       } else {
         ctx.fillStyle=h.type==='pop'?'#ff8a73':pal.accent;
