@@ -279,7 +279,7 @@
       <div class="touch-controls" aria-label="Touch game controls">
         <button class="touch-btn" data-key="left" type="button" aria-label="Move left">◀</button>
         <button class="touch-btn" data-key="right" type="button" aria-label="Move right">▶</button>
-        <button class="touch-btn jump" data-key="jump" type="button" aria-label="Jump or fly up">JUMP / UP</button><button class="touch-btn down" data-key="down" type="button" aria-label="Fly down">▼</button><button class="touch-btn shoot" id="mobileShoot" type="button" aria-label="Shoot arrow">SHOOT 🏹</button>
+        <button class="touch-btn jump" data-key="jump" type="button" aria-label="Jump or fly up">JUMP / UP</button><button class="touch-btn down" data-key="down" type="button" aria-label="Fly down">▼</button><button class="touch-btn shoot hidden" id="mobileShoot" type="button" aria-label="Shoot arrow">SHOOT 🏹</button>
       </div>
       <div class="game-tools">
         <button class="tool-btn" id="pauseButton" type="button">PAUSE</button>
@@ -593,7 +593,7 @@
       state.fakeWin=false;state.fakeWinUsed=false;state.fakeWinTimer=0;state.finishHold=0;state.cameraShake=0;
       state.paused=false;state.screen='game';state.running=true;state.jumpQueued=false;
       $('menuScreen').classList.add('hidden');$('loadingScreen').classList.add('hidden');$('completeScreen').classList.add('hidden');$('bossWinScreen').classList.add('hidden');
-      updateHud();setNarrator('win','FINAL BOSS: destroy all four regeneration orbs, dodge fireballs, then shoot the Devil with your bow!');
+      $('mobileShoot').classList.remove('hidden');updateHud();setNarrator('win','FINAL BOSS: destroy all four regeneration orbs, dodge fireballs, then shoot the Devil with your bow!');
       showToast('FINAL BOSS: THE REGENERATION DEVIL',2600);beep(150,.25,'sawtooth');
     }
 
@@ -648,7 +648,7 @@
     }
 
     function finishBossFight(){
-      state.bossProjectiles=[];state.bossArrows=[];state.bossPhase=0;state.bossDefeated=true;state.screen='bossWin';state.paused=false;
+      state.bossProjectiles=[];state.bossArrows=[];state.bossPhase=0;state.bossDefeated=true;state.screen='bossWin';state.paused=false;$('mobileShoot').classList.add('hidden');
       $('completeScreen').classList.add('hidden');$('menuScreen').classList.add('hidden');$('bossWinScreen').classList.remove('hidden');updateHud();
       setNarrator('win','The Regeneration Devil is defeated. Every orb is gone. You actually won.');
       showToast('THE FINAL BOSS HAS FALLEN!',2400);beep(880,.35,'triangle');
