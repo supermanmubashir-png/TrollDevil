@@ -37,19 +37,19 @@
     .top-actions { display: flex; gap: 8px; }
     .mini-btn { padding: 10px 12px; background: #222232; border: 1px solid #414157; border-radius: 4px; font-size: 11px; }
     .mini-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
-    .cabinet { position: relative; overflow: hidden; border: 2px solid #46445e; background: #11111a; box-shadow: 0 14px 55px #0009, 7px 7px 0 #08080d; }
-    .game-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; background: linear-gradient(90deg, #232236, #171722); border-bottom: 1px solid #444258; font-size: 12px; }
+    .cabinet { position: relative; overflow: hidden; border: 2px solid var(--line); background: var(--panel); box-shadow: 0 14px 55px #0009, 7px 7px 0 #08080d; }
+    .game-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; background: var(--panel2); border-bottom: 1px solid var(--line); font-size: 12px; }
     .game-head span { color: var(--muted); }
     .game-head strong { color: var(--gold); }
     .stage { position: relative; width: 100%; background: #171727; aspect-ratio: 16 / 9; min-height: 0; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
     .screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #0c0c16bd, #131321eF); text-align: center; }
-    .screen.hidden { display: none; }
-    .menu-card { width: min(470px, 100%); padding: clamp(18px, 4vw, 32px); border: 2px solid #51445d; background: #171622f2; box-shadow: 7px 7px 0 #090910; }
+    .screen.hidden, .hidden { display: none !important; }
+    .menu-card { width: min(470px, 100%); padding: clamp(18px, 4vw, 32px); border: 2px solid var(--line); background: var(--panel); box-shadow: 7px 7px 0 #090910; }
     .eyebrow { color: var(--mint); font-size: 10px; letter-spacing: 3px; }
-    .game-title { margin: 10px 0 4px; color: #ff576a; font-size: clamp(34px, 8vw, 68px); line-height: .95; letter-spacing: -3px; text-shadow: 4px 4px 0 #732d48, 7px 7px 0 #090910; }
+    .game-title { margin: 10px 0 4px; color: var(--red); font-size: clamp(34px, 8vw, 68px); line-height: .95; letter-spacing: -3px; text-shadow: 4px 4px 0 #732d48, 7px 7px 0 #090910; }
     .subtitle { color: #d2cddd; font-size: 12px; line-height: 1.7; margin: 13px auto 20px; max-width: 340px; }
-    .primary { min-width: 180px; padding: 14px 20px; border: 2px solid #ff9b82; background: #e9435d; box-shadow: 5px 5px 0 #77263e; font-weight: 900; letter-spacing: 2px; transition: transform .12s, filter .12s; }
+    .primary { min-width: 180px; padding: 14px 20px; border: 2px solid var(--gold); background: var(--red); box-shadow: 5px 5px 0 #77263e; font-weight: 900; letter-spacing: 2px; transition: transform .12s, filter .12s; }
     .primary:hover { filter: brightness(1.12); }
     .primary:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #77263e; }
     .start-wrap { position: relative; width: min(100%, 360px); height: 104px; min-height: 104px; margin: 10px auto; }
@@ -65,7 +65,7 @@
     .bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #171722; border-top: 1px solid #424155; font-size: 10px; color: var(--muted); }
     .bottom-bar strong { color: var(--mint); }
     .complete-stats { color: var(--gold); font-size: 11px; line-height: 1.7; margin: 8px 0 16px; }
-    .narrator { display: flex; align-items: center; gap: 9px; margin-top: 12px; min-height: 54px; padding: 10px 13px; border: 1px solid #48445c; background: #191824; box-shadow: 4px 4px 0 #08080d; }
+    .narrator { display: flex; align-items: center; gap: 9px; margin-top: 12px; min-height: 54px; padding: 10px 13px; border: 1px solid var(--line); background: var(--panel); box-shadow: 4px 4px 0 #08080d; }
     .narrator-face { flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center; background: #4a2033; border: 1px solid #ff6b78; font-size: 19px; }
     .narrator-label { color: var(--red); font-size: 9px; letter-spacing: 1px; margin-bottom: 4px; }
     #narratorText { font-size: 11px; line-height: 1.45; color: #e8e3f0; }
@@ -79,13 +79,24 @@
     .tool-btn:hover { border-color: var(--gold); }
     .modal { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; background: #090910eF; }
     .modal.hidden { display: none; }
-    .modal-card { width: min(520px, 100%); max-height: 90%; overflow: auto; padding: 20px; border: 2px solid #5d526c; background: #191824; box-shadow: 7px 7px 0 #050509; }
+    .modal-card { width: min(520px, 100%); max-height: 90%; overflow: auto; padding: 20px; border: 2px solid var(--line); background: var(--panel); box-shadow: 7px 7px 0 #050509; }
     .modal-card h2 { margin: 0 0 8px; color: var(--gold); font-size: 22px; }
     .modal-card p { color: var(--muted); font-size: 11px; line-height: 1.6; }
     .level-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin: 15px 0; }
     .level-cell { min-height: 38px; border: 1px solid #4c4961; background: #272638; font-size: 11px; }
     .level-cell.locked { opacity: .35; cursor: not-allowed; }
     .level-cell.done { color: var(--mint); border-color: #4a966f; }
+    .theme-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:14px 0 8px; }
+    .theme-choice { min-height:70px; padding:8px 5px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:10px; }
+    .theme-choice::before { content:""; display:block; width:32px; height:20px; margin:0 auto 7px; background:linear-gradient(90deg,var(--swatch1) 0 50%,var(--swatch2) 50%); border:1px solid #ffffff55; }
+    .theme-choice.active { border:2px solid var(--gold); box-shadow:0 0 0 2px #ffffff16; }
+    .theme-note { text-align:center; }
+    .code-panel { margin:18px 0 10px; text-align:left; }
+    .code-panel label { display:block; margin-bottom:8px; color:var(--gold); font-size:10px; letter-spacing:2px; }
+    .code-row { display:flex; gap:8px; }
+    .code-row input { flex:1; min-width:0; padding:12px; border:1px solid var(--line); background:#090910; color:#fff; font:12px var(--pixel); }
+    .code-row input:focus { outline:2px solid var(--gold); }
+    #codeStatus { min-height:18px; margin-bottom:0; }
     .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
     .toast { position: absolute; z-index: 4; left: 50%; top: 12%; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; padding: 10px 14px; color: #17131b; background: var(--gold); border: 2px solid #fff0b4; font-size: 11px; font-weight: bold; text-align: center; transition: opacity .2s, transform .2s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -95,27 +106,38 @@
     .orientation-notice span { color:var(--muted); font-size:12px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (orientation: portrait) { .orientation-notice { display:grid; } }
-    @media (orientation: landscape) and (max-height: 560px) {
-      body { width:100%; height:100dvh; min-height:100dvh; padding:4px 8px; overflow:hidden; }
-      .shell { width:min(1400px,100%); height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:5px; }
+    @media (orientation: landscape) {
+      html, body { width:100%; height:100%; min-height:100%; overflow:hidden; }
+      body { width:100vw; height:100dvh; min-height:100dvh; padding:0; display:block; }
+      .shell { width:100vw; max-width:none; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:4px; padding:0 8px; }
       .topbar { margin:0; min-height:30px; }
-      .brand-mark { width:28px; height:28px; font-size:16px; }
-      .brand h1 { font-size:16px; }
-      .brand small { font-size:8px; margin-top:0; }
-      .mini-btn { padding:6px 8px; font-size:9px; }
-      .cabinet { min-height:0; display:flex; flex-direction:column; }
-      .game-head { flex:0 0 auto; padding:5px 8px; font-size:9px; }
+      .cabinet { min-height:0; height:100%; display:flex; flex-direction:column; }
+      .game-head { flex:0 0 auto; padding:4px 8px; }
       .stage { flex:1 1 auto; min-height:0; aspect-ratio:auto; }
+      .stage canvas { width:100%; height:100%; }
       .bottom-bar, .narrator { display:none; }
-      .controls { margin:0; min-height:40px; }
-      .touch-btn { width:48px; height:38px; }
-      .touch-btn.jump { width:66px; }
-      .tool-btn { padding:7px 9px; font-size:9px; }
+      .controls { margin:0; min-height:42px; }
       .screen { padding:6px; overflow:auto; }
       .menu-card { padding:10px 14px; }
       .game-title { font-size:clamp(26px,5vw,40px); margin:4px 0; }
       .subtitle { margin:5px auto; font-size:10px; line-height:1.35; }
       .menu-links { margin-top:6px; gap:5px; }
+      .modal-card { max-height:calc(100dvh - 20px); }
+    }
+    @media (orientation: landscape) and (pointer: coarse) {
+      .touch-controls { display:flex; }
+      .control-help { display:none; }
+      .controls { justify-content:space-between; }
+      .game-tools { margin-left:auto; }
+    }
+    @media (orientation: landscape) and (max-height: 430px) {
+      .topbar { min-height:26px; }
+      .brand-mark { width:24px; height:24px; }
+      .mini-btn { padding:5px 6px; font-size:8px; }
+      .game-head { padding:3px 6px; }
+      .controls { min-height:36px; }
+      .touch-btn { height:33px; width:44px; }
+      .touch-btn.jump { width:60px; }
     }
     @media (min-width: 641px) and (min-height: 600px) {
       .shell { width: min(1080px, calc(100vw - 36px), calc((100vh - 270px) * 1.7778)); }
@@ -163,6 +185,8 @@
       </div>
       <div class="top-actions">
         <button class="mini-btn" id="levelsTop" type="button">LEVELS</button>
+        <button class="mini-btn" id="themesTop" type="button">THEMES</button>
+        <button class="mini-btn" id="codeTop" type="button">CODE</button>
         <button class="mini-btn" id="soundTop" type="button" aria-pressed="false">SOUND: OFF</button>
       </div>
     </header>
@@ -220,6 +244,18 @@
             <h2 id="modalTitle">LEVEL SELECT</h2>
             <p id="modalText">Pick a level. The game promises nothing.</p>
             <div class="level-grid" id="levelGrid"></div>
+            <div class="theme-panel hidden" id="themePanel">
+              <div class="theme-grid" id="themeGrid"></div>
+              <p class="theme-note" id="themeNote">Choose the colour of your suffering.</p>
+            </div>
+            <div class="code-panel hidden" id="codePanel">
+              <label for="secretCode">ENTER SECRET CODE</label>
+              <div class="code-row">
+                <input id="secretCode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Enter code...">
+                <button class="tool-btn" id="submitCode" type="button">UNLOCK</button>
+              </div>
+              <p id="codeStatus" aria-live="polite">Some codes are best left undiscovered.</p>
+            </div>
             <div class="modal-actions"><button class="tool-btn" id="modalClose" type="button">CLOSE</button></div>
           </div>
         </section>
@@ -266,12 +302,23 @@
       {sky:'#2a223b', far:'#49365c', ground:'#665078', top:'#c0a5d6', accent:'#ff8bd1'},
       {sky:'#241d28', far:'#47313c', ground:'#68414c', top:'#bd7c78', accent:'#ffcc70'}
     ];
+    const THEMES = {
+      inferno:{label:'INFERNO',bg:'#101018',panel:'#1a1a27',panel2:'#272033',line:'#56374b',text:'#f5f3ff',muted:'#b2a1b8',red:'#f34d63',gold:'#ffca67',mint:'#7bf0b0',game:{sky:'#201323',far:'#4b2033',ground:'#713047',top:'#dd765f',accent:'#ff536b'}},
+      toxic:{label:'TOXIC WASTE',bg:'#09150f',panel:'#12251a',panel2:'#1b3524',line:'#356b43',text:'#eaffdf',muted:'#a7c7a5',red:'#a6f044',gold:'#e7ff6a',mint:'#62f5a0',game:{sky:'#10291d',far:'#1d5334',ground:'#326a42',top:'#91dc58',accent:'#d6ff43'}},
+      frost:{label:'FROSTBITE',bg:'#081521',panel:'#122738',panel2:'#1b3a50',line:'#37647b',text:'#e8f8ff',muted:'#a9c8d8',red:'#67d9ff',gold:'#c8f7ff',mint:'#7df5dc',game:{sky:'#0e2b45',far:'#1d5475',ground:'#367b98',top:'#b5eaff',accent:'#68dcff'}},
+      void:{label:'THE VOID',bg:'#07070b',panel:'#14131b',panel2:'#211b2d',line:'#49365f',text:'#f0e9ff',muted:'#aaa0bd',red:'#b88aff',gold:'#e4c5ff',mint:'#8fdbd0',game:{sky:'#100b20',far:'#2c1d49',ground:'#47315f',top:'#a78ad0',accent:'#c18cff'}},
+      blood:{label:'BLOOD MOON',bg:'#17090d',panel:'#291018',panel2:'#3a1420',line:'#743040',text:'#fff0f0',muted:'#d0a5a9',red:'#ff3656',gold:'#ffb35e',mint:'#ff8b9d',game:{sky:'#290d1d',far:'#5a142c',ground:'#7b2437',top:'#db5b59',accent:'#ff304d'}},
+      neon:{label:'NEON NIGHT',bg:'#10091c',panel:'#20132e',panel2:'#301944',line:'#6b3b83',text:'#fff1ff',muted:'#c8a9cf',red:'#ff63d8',gold:'#f5ff72',mint:'#61ffd9',game:{sky:'#160d33',far:'#3b1d5b',ground:'#53306d',top:'#dc73dd',accent:'#ff64d9'}},
+      abyss:{label:'DEEP ABYSS',bg:'#061416',panel:'#102326',panel2:'#183539',line:'#2c6264',text:'#e5ffff',muted:'#9dbfc0',red:'#46e0d1',gold:'#b7fff4',mint:'#63f5d3',game:{sky:'#08252c',far:'#154751',ground:'#23636b',top:'#65b9b4',accent:'#42f0df'}},
+      gold:{label:'CURSED GOLD',bg:'#181208',panel:'#282011',panel2:'#3b2d17',line:'#78602b',text:'#fff5d5',muted:'#d4c093',red:'#ffbd42',gold:'#fff0a6',mint:'#b8e88b',game:{sky:'#2c1c0c',far:'#64451b',ground:'#80602a',top:'#e0bd65',accent:'#ffcf55'}}
+    };
+    function activeGamePalette() { return (THEMES[state.theme]||THEMES.inferno).game; }
     const LOAD_MESSAGES = ['Counting pixels...', 'Negotiating with the floor...', 'Hiding the safe platforms...', 'Making the exit suspicious...', 'Almost definitely loading...', 'Adding one more trap...', 'Why are you still watching?'];
     const TAUNTS = {
       start:['That button has places to be.','You almost caught it. Almost.','The button is shy. Keep chasing.','Fine. You may play. I suppose.'],
       jump:['Big jump. Tiny survival instincts.','The ceiling says hello.','Was that your best jump?','Gravity and I are friends.'],
       death:['Nice try. The spikes disagree.','Did you really think that was safe?','The floor sends its regards.','Welcome back! Miss me?','I saw that coming. I put it there.','You trusted the floor? Seriously?'],
-      fake:['That platform was mostly decorative.','Surprise! The floor has resigned.','You stood on the suspicious one.','That looked stable to you?'],
+      fake:['That platform was mostly decorative.','Surprise! The floor has resigned.','You stood on the suspicious one.','That looked stable to you?','I changed the controls. You are welcome.','The laser was only dangerous while glowing. So... always.','That shadow had a point. It wanted you gone.','Your new friend is a chasing spike. Be polite.'],
       door:['Wrong door, genius!','The exit is playing hide-and-seek.','Almost there... JUST KIDDING.','The door moved. Skill issue.'],
       checkpoint:['Checkpoint saved! ...Just kidding.','A checkpoint! A very convincing one.','You can trust this checkpoint. (No.)'],
       win:['LEVEL COMPLETE! ...JUST KIDDING.','You made it! I mean, not quite.','Victory was briefly considered.'],
@@ -287,7 +334,8 @@
       platforms:[], hazards:[], particles:[], goal:{x:875,y:410,w:42,h:60,visible:true,moved:false},
       checkpoint:null, fakeCheckpoint:null, gravity:0.58, gravitySign:1, gravityFlip:0,
       levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
-      world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0,
+      world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0, theme:'inferno',
+      reverseWasActive:false, lastEvilEvent:0,
       bossPhase:0, bossHp:0, bossMaxHp:0, bossX:760, bossY:300, bossW:120, bossH:130,
       bossAttackTimer:0, bossProjectiles:[], bossHitCooldown:0, bossTransitionTimer:0,
       bossFlash:0, bossOriginX:760
@@ -318,7 +366,10 @@
       if (n%4===0) h.push({x:540,y:325,w:30,h:22,type:'ceiling',active:true,timer:0});
       if (n%6===0) h.push({x:425,y:447,w:34,h:23,type:'pop',active:false,timer:0});
       if (n%8===0) h.push({x:730,y:447,w:36,h:23,type:'pop',active:false,timer:0});
-      return {world,local,difficulty,platforms:p,hazards:h,doorMoves:n%2===0,reverseZone:n%9===0,lowGravity:n%7===0, fakeCheckpoint:n%7===0};
+      if (n%5===0) h.push({x:330+rand(n+4)*170,y:335,w:145,h:9,type:'laser',active:false,timer:rand(n+8)*2.4});
+      if (n%11===0) h.push({x:610,y:438,w:28,h:25,type:'chaser',active:false,timer:0});
+      if (n%13===0) h.push({x:645,y:450,w:34,h:20,type:'shadow',active:false,timer:0});
+      return {world,local,difficulty,platforms:p,hazards:h,doorMoves:n%2===0,reverseZone:n%9===0,reverseControls:n%10===0,lowGravity:n%7===0,fakeCheckpoint:n%7===0,fakeExit:n%6===0};
     }
     let config = levelConfig(1);
 
@@ -364,6 +415,13 @@
       $('modeLabel').textContent=state.screen.toUpperCase();
       $('pauseButton').textContent=state.paused?'RESUME':'PAUSE';
     }
+    function showModalPanel(panel,title,description) {
+      $('modalTitle').textContent=title; $('modalText').textContent=description;
+      $('levelGrid').classList.toggle('hidden',panel!=='levels');
+      $('themePanel').classList.toggle('hidden',panel!=='themes');
+      $('codePanel').classList.toggle('hidden',panel!=='code');
+      $('modal').classList.remove('hidden');
+    }
     function openModal(title,text) {
       $('modalTitle').textContent=title; $('modalText').textContent=text;
       const grid=$('levelGrid'); grid.innerHTML='';
@@ -372,9 +430,65 @@
         b.textContent=String(i).padStart(2,'0'); b.disabled=i>state.unlocked;
         b.addEventListener('click',()=>{ closeModal(); startGame(i); }); grid.appendChild(b);
       }
+      $('themePanel').classList.add('hidden'); $('codePanel').classList.add('hidden');
+      grid.classList.remove('hidden');
       $('modal').classList.remove('hidden');
     }
     function closeModal() { $('modal').classList.add('hidden'); }
+    function applyTheme(themeId,save=true) {
+      const t=THEMES[themeId]||THEMES.inferno;
+      state.theme=themeId in THEMES?themeId:'inferno';
+      const root=document.documentElement;
+      for(const [key,value] of Object.entries({bg:t.bg,panel:t.panel,panel2:t.panel2,line:t.line,text:t.text,muted:t.muted,red:t.red,gold:t.gold,mint:t.mint})) root.style.setProperty('--'+key,value);
+      document.body.style.background='radial-gradient(ellipse at 50% 10%, '+t.game.far+' 0, '+t.bg+' 55%, #050509 100%)';
+      if(save) { try { localStorage.setItem('trollDevilTheme',state.theme); } catch(e) {} }
+      document.querySelectorAll('.theme-choice').forEach(btn=>btn.classList.toggle('active',btn.dataset.theme===state.theme));
+      if($('themeNote')) $('themeNote').textContent='ACTIVE THEME: '+t.label+' — choose another colour of suffering.';
+    }
+    function openThemes() {
+      const grid=$('themeGrid'); grid.innerHTML='';
+      Object.entries(THEMES).forEach(([id,t])=>{
+        const b=document.createElement('button'); b.type='button'; b.className='theme-choice'; b.dataset.theme=id; b.textContent=t.label;
+        b.style.setProperty('--swatch1',t.red); b.style.setProperty('--swatch2',t.game.sky);
+        b.addEventListener('click',()=>applyTheme(id,true)); grid.appendChild(b);
+      });
+      applyTheme(state.theme,false);
+      showModalPanel('themes','EVIL THEMES','Every colour changes the arena and the entire game mood.');
+    }
+    function openCodePanel() {
+      $('secretCode').value=''; $('codeStatus').textContent='Some codes are best left undiscovered.';
+      showModalPanel('code','SECRET CODE','Enter a code. The narrator definitely does not know any.');
+      setTimeout(()=>{ try {$('secretCode').focus();} catch(e) {} },0);
+    }
+    function submitSecretCode() {
+      const code=$('secretCode').value.trim().toLowerCase();
+      if(code==='hack1879') {
+        state.unlocked=TOTAL_LEVELS; saveProgress(); updateHud();
+        $('codeStatus').textContent='ALL 100 LEVELS UNLOCKED. The Devil noticed. 😈';
+        $('codeStatus').style.color='var(--mint)';
+        setNarrator('win','You found the code. I have unlocked every level. I am NOT happy about this.');
+        showToast('CHEAT CODE ACCEPTED: 100 LEVELS OPEN',1800); beep(880,.2,'triangle');
+      } else {
+        $('codeStatus').textContent='NOPE. That code is not real. Try again.';
+        $('codeStatus').style.color='var(--red)';
+        setNarrator('fake','Incorrect code. The keyboard is disappointed.');
+        beep(100,.1,'sawtooth');
+      }
+    }
+    function saveProgress() {
+      try { localStorage.setItem('trollDevilSave', JSON.stringify({unlocked:state.unlocked,best:state.best,deaths:state.deaths})); } catch(e) {}
+    }
+    function loadProgress() {
+      try {
+        const saved=JSON.parse(localStorage.getItem('trollDevilSave')||'{}');
+        state.unlocked=Math.max(1,Math.min(TOTAL_LEVELS,Number(saved.unlocked)||1));
+        state.best=Math.max(1,Math.min(TOTAL_LEVELS,Number(saved.best)||1));
+        state.deaths=Math.max(0,Number(saved.deaths)||0);
+        state.theme=localStorage.getItem('trollDevilTheme')||'inferno';
+      } catch(e) {}
+      applyTheme(state.theme,false);
+      updateHud();
+    }
     function resetLevel(n) {
       state.bossPhase=0; state.bossProjectiles=[]; state.bossTransitionTimer=0; state.bossHp=0; state.bossMaxHp=0;
       state.level=n; config=levelConfig(n); state.world=config.world;
@@ -383,7 +497,7 @@
       state.goal={x:875,y:410,w:42,h:60,visible:true,moved:false};
       state.player={x:55,y:420,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:.8,wasGround:false};
       state.checkpoint=null; state.fakeCheckpoint=config.fakeCheckpoint?{x:600,y:385,triggered:false}:null;
-      state.gravityFlip=0; state.gravityTripped=false; state.levelClock=0; state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
+      state.gravityFlip=0; state.gravityTripped=false; state.reverseWasActive=false; state.levelClock=0; state.fakeWin=false; state.fakeWinUsed=false; state.fakeWinTimer=0; state.finishHold=0; state.cameraShake=0;
       state.paused=false; state.screen='game'; state.running=true; state.jumpQueued=false;
       $('game').focus?.(); updateHud();
       $('menuScreen').classList.add('hidden'); $('loadingScreen').classList.add('hidden'); $('completeScreen').classList.add('hidden');
@@ -599,8 +713,12 @@
       state.levelClock+=dt;
       if(state.fakeWin) { state.fakeWinTimer-=dt; if(state.fakeWinTimer<=0) { state.fakeWin=false; setNarrator('win','JUST KIDDING. The level is not over.'); showToast('JUST KIDDING.',900); } return; }
       const p=state.player; const prevX=p.x, prevY=p.y, prevBottom=p.y+p.h;
-      const move=(state.keys.right?1:0)-(state.keys.left?1:0);
+      let move=(state.keys.right?1:0)-(state.keys.left?1:0);
       const speed=config.lowGravity?3.0:3.8;
+      const reverseNow=!!config.reverseControls && Math.floor(state.levelClock/4.5)%2===1;
+      if(reverseNow) move=-move;
+      if(reverseNow && !state.reverseWasActive) { setNarrator('fake','CONTROLS REVERSED. Your fingers are now the enemy.'); showToast('LEFT IS RIGHT. RIGHT IS LEFT.',1100); }
+      state.reverseWasActive=reverseNow;
       p.vx=move*speed; if(move) p.face=move;
       p.x+=p.vx; p.x=Math.max(0,Math.min(W-p.w,p.x));
       const oldGround=p.onGround; p.onGround=false;
@@ -630,9 +748,13 @@
       for(const h of state.hazards) {
         if(h.type==='pop' && !h.active && Math.abs((p.x+p.w/2)-(h.x+h.w/2))<62) { h.timer+=dt; if(h.timer>.35) {h.active=true;makeParticles(h.x,h.y,'#ff6879',7);setNarrator('fake','The floor has a little surprise for you.');} }
         if(h.type==='sneaky' && !h.active && p.x>h.x-55) { h.active=true; setNarrator('fake','That spike was hiding. Like a professional.'); }
+        if(h.type==='shadow' && !h.active && p.x>h.x-42) { h.active=true; setNarrator('fake','You walked right into the shadow. Impressive.'); }
         if(h.type==='ceiling' && Math.abs(p.x-h.x)<70) h.active=true;
-        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling') {
-          if(h.active && overlaps(p,{x:h.x+2,y:h.y+2,w:h.w-4,h:h.h-2})) { die('spikes'); return; }
+        if(h.type==='laser') { h.timer+=dt; h.active=(h.timer%2.4)<1.15; }
+        if(h.type==='chaser' && !h.active && p.x>h.x-240) { h.active=true; setNarrator('fake','That little thing is following you. RUN.'); }
+        if(h.type==='chaser' && h.active) h.x+=Math.sign((p.x+p.w/2)-(h.x+h.w/2))*1.15;
+        if(h.type==='spike'||h.type==='sneaky'||h.type==='pop'||h.type==='ceiling'||h.type==='shadow'||h.type==='laser'||h.type==='chaser') {
+          if(h.active && overlaps(p,{x:h.x+2,y:h.y+2,w:h.w-4,h:h.h-2})) { die(h.type==='laser'?'laser':h.type==='chaser'?'chaser':'spikes'); return; }
         }
       }
       // The fake checkpoint looks reassuring, which is the point.
@@ -661,7 +783,7 @@
     }
 
     function drawBackground() {
-      const pal=PALETTES[config.world]||PALETTES[0];
+      const pal=activeGamePalette();
       ctx.fillStyle=pal.sky;ctx.fillRect(0,0,W,H);
       // Tiny pixel stars.
       for(let i=0;i<65;i++) {const x=(i*137)%W,y=(i*71)%300;ctx.fillStyle=i%4===0?'#fff0a8':'#8f91b9';ctx.fillRect(x,y,3,3);}
@@ -673,7 +795,7 @@
     }
     function drawPlatform(p) {
       if(p.gone) return;
-      const pal=PALETTES[config.world]||PALETTES[0];
+      const pal=activeGamePalette();
       const fade=p.collapsing>0?Math.max(.25,p.collapsing/.28):1;
       ctx.globalAlpha=fade;
       ctx.fillStyle=pal.ground;ctx.fillRect(p.x,p.y,p.w,p.h);
@@ -684,8 +806,20 @@
       ctx.globalAlpha=1;
     }
     function drawSpike(h) {
-      const pal=PALETTES[config.world]||PALETTES[0];
-      if(h.type==='ceiling') {
+      const pal=activeGamePalette();
+      if(h.type==='laser') {
+        ctx.fillStyle='#ff245b22';ctx.fillRect(h.x-4,h.y-5,h.w+8,h.h+10);
+        ctx.fillStyle='#ff315d';ctx.fillRect(h.x,h.y,h.w,h.h);
+        ctx.fillStyle='#fff2d8';ctx.fillRect(h.x,h.y+2,h.w,2);
+      } else if(h.type==='chaser') {
+        ctx.fillStyle='#33132b';ctx.fillRect(h.x,h.y+5,h.w,h.h-5);
+        ctx.fillStyle='#df315c';ctx.fillRect(h.x+3,h.y+2,h.w-6,h.h-4);
+        ctx.fillStyle='#fff1a6';ctx.fillRect(h.x+6,h.y+8,4,4);ctx.fillRect(h.x+h.w-10,h.y+8,4,4);
+        ctx.fillStyle='#160b1a';ctx.fillRect(h.x+7,h.y+9,2,3);ctx.fillRect(h.x+h.w-9,h.y+9,2,3);
+      } else if(h.type==='shadow') {
+        ctx.fillStyle='#120d1b';
+        for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+6,h.y);ctx.lineTo(x+12,h.y+h.h);ctx.fill();}
+      } else if(h.type==='ceiling') {
         ctx.fillStyle='#e7d6e4';for(let x=h.x;x<h.x+h.w;x+=12){ctx.beginPath();ctx.moveTo(x,h.y);ctx.lineTo(x+6,h.y+h.h);ctx.lineTo(x+12,h.y);ctx.fill();}
       } else {
         ctx.fillStyle=h.type==='pop'?'#ff8a73':pal.accent;
@@ -695,6 +829,11 @@
     }
     function drawGoal() {
       const g=state.goal;if(!g.visible)return;
+      if(config.fakeExit && !state.bossPhase) {
+        ctx.globalAlpha=.55; ctx.fillStyle='#382b46';ctx.fillRect(432,405,38,65);
+        ctx.fillStyle='#aa8aaf';ctx.fillRect(438,411,26,59);ctx.fillStyle='#34243d';ctx.fillRect(443,420,16,50);
+        ctx.fillStyle='#fff0a6';ctx.font='bold 10px Courier New';ctx.fillText('EXIT?',426,397);ctx.globalAlpha=1;
+      }
       ctx.fillStyle='#381e36';ctx.fillRect(g.x,g.y,g.w,g.h);
       ctx.fillStyle='#e7b65f';ctx.fillRect(g.x+5,g.y+5,g.w-10,g.h-5);
       ctx.fillStyle='#52304d';ctx.fillRect(g.x+11,g.y+14,g.w-22,g.h-14);
@@ -796,6 +935,10 @@
     $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','You earned all 100 levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
     $('levelsTop').addEventListener('click',()=>openModal('LEVEL SELECT','Choose any unlocked level. The later ones are probably a mistake.'));
+    $('themesTop').addEventListener('click',openThemes);
+    $('codeTop').addEventListener('click',openCodePanel);
+    $('submitCode').addEventListener('click',submitSecretCode);
+    $('secretCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitSecretCode(); });
     $('modalClose').addEventListener('click',closeModal);
     $('howButton').addEventListener('click',()=>{openModal('HOW TO PLAY','Move with A/D or the arrow keys. Jump with W, UP or SPACE. On mobile, use the on-screen buttons. Reach the EXIT. Watch for spikes, fake floors, moving platforms and a door that may run away. Progress saves on this device.');$('levelGrid').innerHTML='';});
     $('pauseButton').addEventListener('click',togglePause);
