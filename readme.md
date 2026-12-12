@@ -62,3 +62,12 @@ The game now uses a fullscreen landscape layout with no top header. A floating b
 - Browsers that support the PWA install prompt show their native install confirmation.
 - If the browser does not expose a direct install prompt, the screen explains how to use the browser menu's **Install app** or **Add to Home Screen** option.
 - After installing, launch Troll Devil from the device's home screen.
+
+
+## Browser install screen
+
+- A normal browser visit shows only the Troll Devil install screen; the game interface is hidden until the app is launched in its installed PWA window.
+- The install button dodges the pointer or finger 20 times, then stays still so it can be selected.
+- Where the browser supports the PWA install prompt, the final selection opens that prompt. Otherwise, the screen explains how to use the browser menu's **Install app** or **Add to Home Screen** option.
+- After installation, launch Troll Devil from the home screen or app launcher to enter the game directly.
+- The service worker cache is versioned as `troll-devil-v7` so the install-screen update replaces older cached files.
