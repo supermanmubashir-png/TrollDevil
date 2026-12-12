@@ -45,3 +45,11 @@ Enter `hack1879` again to toggle Devil Free Mode off. Level unlocks remain saved
 ## Play
 
 Open `index.html` in a modern browser. For PWA installation and offline caching, publish the folder to an HTTPS host such as GitHub Pages.
+
+
+## Fullscreen controls update
+
+The game now uses a fullscreen landscape layout with no top header. A floating bottom dock places movement buttons on the left, all options in the middle, and jump/fly/shoot actions on the right. The dock includes Levels, Themes, Code, Sound, Pause, Restart and a Fullscreen toggle. The canvas keeps its aspect ratio rather than stretching its characters. Phones in portrait orientation still receive the rotate-device prompt.
+
+- Desktop: use keyboard movement and the bottom dock; left-click aims and shoots during the boss fight.
+- Mobile: use the left-side arrows to move and the right-side buttons to jump, fly down or shoot during the boss fight.
