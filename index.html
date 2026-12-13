@@ -262,6 +262,12 @@
     .pc-controls-hint{display:inline-flex;}
     @media (min-aspect-ratio:2/1){.stage{background:radial-gradient(ellipse at center,#3b2a4c 0%,#1a1728 42%,#090910 100%);}.game-head{left:18px;}.controls{padding-left:clamp(20px,4vw,70px);padding-right:clamp(20px,4vw,70px);}}
     @media (max-width:760px){.pc-controls-hint{display:none;}}
+  
+    .skills-panel{margin:16px 0;text-align:left}.skill-card{padding:12px;border:1px solid var(--gold);background:#10101a}.skill-card strong{color:var(--gold);letter-spacing:2px}.skill-card p{margin:8px 0}
+    @media (hover:hover) and (pointer:fine){.dock-side{display:none!important}.controls{grid-template-columns:1fr;pointer-events:none}.game-tools{pointer-events:auto;justify-content:center;margin:0 auto;max-width:calc(100vw - 20px)}.touch-controls{display:none!important}.pc-controls-hint{display:inline-flex!important}}
+    @media (pointer:coarse){.dock-side{display:flex}.touch-controls{display:contents}.pc-controls-hint{display:none!important}}
+    @media (orientation:landscape){html,body{width:100%;height:100%;min-height:100%;overflow:hidden}body{padding:0;display:block}.shell{position:fixed;inset:0;width:100vw!important;height:100dvh!important;max-width:none;padding:0!important;display:block!important}.topbar{display:none!important}.cabinet{position:absolute;inset:0;width:100%;height:100%;border:0;box-shadow:none;overflow:hidden}.stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;background:#080810}.stage canvas{display:block;width:100%;height:100%;object-fit:contain}.game-head{top:env(safe-area-inset-top,0px);left:10px;right:auto;max-width:calc(100% - 20px)}.controls{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:6;margin:0;padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))}.game-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}}
+    @media (orientation:portrait){.orientation-notice{display:grid}}
   </style>
   <script>
     (() => {
@@ -345,7 +351,7 @@
             <p id="modalText">Pick a level. The game promises nothing.</p>
             <div class="level-grid" id="levelGrid"></div>
             <div class="settings-panel hidden" id="settingsPanel"><h3>GAME SETTINGS</h3><p>Customize your controls and gameplay preferences.</p><button class="tool-btn" id="openKeybinds" type="button">CUSTOM KEYBINDS</button></div>
-            <div class="keybind-panel hidden" id="keybindPanel"><p>Choose a control, then press the key you want to assign.</p><div class="keybind-list"><div><span>MOVE LEFT</span><button class="tool-btn bind-key" data-bind="left" type="button">A</button></div><div><span>MOVE RIGHT</span><button class="tool-btn bind-key" data-bind="right" type="button">D</button></div><div><span>JUMP</span><button class="tool-btn bind-key" data-bind="jump" type="button">W</button></div><div><span>MOVE DOWN</span><button class="tool-btn bind-key" data-bind="down" type="button">S</button></div></div><p id="keybindStatus" aria-live="polite">Default keys: A / D / W / S. Arrow keys remain available.</p><button class="tool-btn" id="resetKeybinds" type="button">RESET DEFAULTS</button></div>
+            <div class="keybind-panel hidden" id="keybindPanel"><p>Choose an action, then press the keyboard key you want to assign.</p><div class="keybind-list"><div><span>MOVE LEFT</span><button class="tool-btn bind-key" data-bind="left" type="button">A</button></div><div><span>MOVE RIGHT</span><button class="tool-btn bind-key" data-bind="right" type="button">D</button></div><div><span>JUMP</span><button class="tool-btn bind-key" data-bind="jump" type="button">W</button></div><div><span>MOVE DOWN</span><button class="tool-btn bind-key" data-bind="down" type="button">S</button></div></div><h3>MOUSE BUTTONS</h3><p>Select an action, then click the mouse button to assign.</p><div class="keybind-list"><div><span>JUMP</span><button class="tool-btn mouse-bind" data-mousebind="jump" type="button">LEFT</button></div><div><span>SHOOT</span><button class="tool-btn mouse-bind" data-mousebind="shoot" type="button">RIGHT</button></div><div><span>SHIELD</span><button class="tool-btn mouse-bind" data-mousebind="shield" type="button">MIDDLE</button></div></div><p id="keybindStatus" aria-live="polite">Arrow keys remain available. Mouse actions work over the game area.</p><button class="tool-btn" id="resetKeybinds" type="button">RESET DEFAULTS</button></div><div class="skills-panel hidden" id="skillsPanel"><h3>OBTAINABLE SKILLS</h3><p>Earn skills by completing levels without dying. Each Skip Level token can be used once.</p><div class="skill-card"><strong>SKIP LEVEL</strong><p>Complete any level without dying once to earn one token.</p><p id="skipSkillCount">AVAILABLE: 0</p><button class="tool-btn" id="useSkipSkill" type="button">USE ONE SKIP TOKEN</button></div></div>
             <div class="theme-panel hidden" id="themePanel">
               <div class="theme-grid" id="themeGrid"></div>
               <p class="theme-note" id="themeNote">Choose the colour of your suffering.</p>
@@ -384,7 +390,7 @@
         <button class="tool-btn" id="themesTop" type="button">THEMES</button>
         <button class="tool-btn" id="codeTop" type="button">CODE</button>
         <span class="pc-controls-hint">PC: A/D MOVE · W/SPACE JUMP · P PAUSE</span>
-        <button class="tool-btn" id="settingsTop" type="button">SETTINGS</button>
+        <button class="tool-btn" id="settingsTop" type="button">SETTINGS</button><button class="tool-btn" id="skillsTop" type="button">SKILLS</button>
         <button class="tool-btn" id="soundTop" type="button" aria-pressed="false">SOUND: OFF</button>
         <button class="tool-btn" id="pauseButton" type="button">PAUSE</button>
         <button class="tool-btn" id="restartButton" type="button">RESTART</button>
@@ -468,7 +474,7 @@
       player:{x:55,y:420,w:28,h:34,vx:0,vy:0,onGround:false,face:1,invuln:0,wasGround:false},
       platforms:[], hazards:[], particles:[], goal:{x:875,y:410,w:42,h:60,visible:true,moved:false},
       checkpoint:null, fakeCheckpoint:null, gravity:0.58, gravitySign:1, gravityFlip:0,
-      levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
+      levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0, skipTokens:0, flawlessAwarded:false,
       world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0, theme:'inferno',
       reverseWasActive:false, lastEvilEvent:0,
       sixtySeven:false,
@@ -548,14 +554,14 @@
       } catch (e) { /* Audio is optional; gameplay stays available. */ }
     }
     function saveProgress() {
-      try { localStorage.setItem('trollDevilSave', JSON.stringify({unlocked:state.unlocked,best:state.best,deaths:state.deaths,devMode:state.devMode})); } catch(e) {}
+      try { localStorage.setItem('trollDevilSave', JSON.stringify({unlocked:state.unlocked,best:state.best,deaths:state.deaths,devMode:state.devMode,skipTokens:state.skipTokens})); } catch(e) {}
     }
     function loadProgress() {
       try {
         const saved=JSON.parse(localStorage.getItem('trollDevilSave')||'{}');
         state.unlocked=Math.max(1,Math.min(TOTAL_LEVELS,Number(saved.unlocked)||1));
         state.best=Math.max(1,Math.min(TOTAL_LEVELS,Number(saved.best)||1));
-        state.deaths=Math.max(0,Number(saved.deaths)||0);
+        state.deaths=Math.max(0,Number(saved.deaths)||0); state.skipTokens=Math.max(0,Number(saved.skipTokens)||0);
       } catch(e) {}
       updateHud();
     }
@@ -574,6 +580,7 @@
       $('codePanel').classList.toggle('hidden',panel!=='code');
       $('keybindPanel').classList.toggle('hidden',panel!=='keybinds');
       $('settingsPanel').classList.toggle('hidden',panel!=='settings');
+      $('skillsPanel').classList.toggle('hidden',panel!=='skills');
       $('modal').classList.remove('hidden');
     }
     function openModal(title,text) {
@@ -609,13 +616,16 @@
       applyTheme(state.theme,false);
       showModalPanel('themes','EVIL THEMES','Every colour changes the arena and the entire game mood.');
     }
-    function openKeybinds() { renderKeybinds(); $('keybindStatus').textContent='Choose a control, then press the key you want to assign.'; showModalPanel('keybinds','CUSTOM KEYBINDS','Set the keyboard controls to keys that feel comfortable.'); }
-    const DEFAULT_KEYBINDS={left:'a',right:'d',jump:'w',down:'s'};
-    let keybinds={...DEFAULT_KEYBINDS};
-    let waitingForBind=null;
-    function renderKeybinds(){document.querySelectorAll('.bind-key').forEach(b=>{b.textContent=(keybinds[b.dataset.bind]||DEFAULT_KEYBINDS[b.dataset.bind]).toUpperCase();});}
-    function saveKeybinds(){try{localStorage.setItem('trollDevilKeybinds',JSON.stringify(keybinds));}catch(e){}}
-    function loadKeybinds(){try{const saved=JSON.parse(localStorage.getItem('trollDevilKeybinds')||'{}');for(const k of Object.keys(DEFAULT_KEYBINDS)){if(typeof saved[k]==='string'&&saved[k].length===1)keybinds[k]=saved[k].toLowerCase();}}catch(e){}renderKeybinds();}
+    function openKeybinds() { renderKeybinds(); $('keybindStatus').textContent='Choose a keyboard or mouse binding to change it.'; showModalPanel('keybinds','CUSTOM KEYBINDS','Customize keyboard and mouse actions.'); }
+    const DEFAULT_KEYBINDS={left:'a',right:'d',jump:'w',down:'s'}, DEFAULT_MOUSE_BINDS={jump:0,shoot:2,shield:1};
+    let keybinds={...DEFAULT_KEYBINDS}, mouseBindings={...DEFAULT_MOUSE_BINDS}, waitingForBind=null, waitingForMouseBind=null;
+    const mouseNames=['LEFT','MIDDLE','RIGHT','BACK','FORWARD'];
+    function renderKeybinds(){document.querySelectorAll('.bind-key').forEach(b=>{b.textContent=(keybinds[b.dataset.bind]||DEFAULT_KEYBINDS[b.dataset.bind]).toUpperCase();});document.querySelectorAll('.mouse-bind').forEach(b=>{b.textContent=mouseNames[mouseBindings[b.dataset.mousebind]]||'BUTTON '+mouseBindings[b.dataset.mousebind];});}
+    function saveKeybinds(){try{localStorage.setItem('trollDevilKeybinds',JSON.stringify({keys:keybinds,mouse:mouseBindings}));}catch(e){}}
+    function loadKeybinds(){try{const saved=JSON.parse(localStorage.getItem('trollDevilKeybinds')||'{}'),keys=saved.keys||saved;for(const k of Object.keys(DEFAULT_KEYBINDS)){if(typeof keys[k]==='string'&&keys[k].length===1)keybinds[k]=keys[k].toLowerCase();}for(const k of Object.keys(DEFAULT_MOUSE_BINDS)){if(Number.isInteger(saved.mouse?.[k])&&saved.mouse[k]>=0&&saved.mouse[k]<=4)mouseBindings[k]=saved.mouse[k];}}catch(e){}renderKeybinds();}
+    function openSkills(){updateSkillsPanel();showModalPanel('skills','SKILLS','Earn achievements and spend one-use abilities.');}
+    function updateSkillsPanel(){if($('skipSkillCount'))$('skipSkillCount').textContent='AVAILABLE: '+state.skipTokens;if($('useSkipSkill'))$('useSkipSkill').disabled=state.skipTokens<1||state.screen!=='game'||state.bossPhase>0||state.level===100||state.level>=TOTAL_LEVELS;}
+    function useSkipSkill(){if(state.skipTokens<1||state.screen!=='game'||state.bossPhase>0||state.level===100||state.level>=TOTAL_LEVELS)return;state.skipTokens--;saveProgress();closeModal();showToast('SKIP LEVEL TOKEN USED',1200);resetLevel(state.level+1);updateSkillsPanel();}
     function openCodePanel() {
       $('secretCode').value=''; $('codeStatus').textContent='Some codes are best left undiscovered.';
       showModalPanel('code','SECRET CODE','Enter a code. The narrator definitely does not know any.');
@@ -662,7 +672,7 @@
     }
     function resetLevel(n) {
       state.bossPhase=0; state.bossProjectiles=[]; state.bossTransitionTimer=0; state.bossHp=0; state.bossMaxHp=0;
-      state.level=n; config=levelConfig(n); state.world=config.world;
+      state.level=n; state.deathsThisLevel=0; state.flawlessAwarded=false; config=levelConfig(n); state.world=config.world;
       state.platforms=config.platforms.map(p=>({...p,baseX:p.x,baseY:p.y,phase:rand(n+p.x)*6,collapsing:0}));
       state.hazards=state.devMode?[]:config.hazards.map(h=>({...h}));
       if(state.devMode){state.platforms.forEach(pl=>{pl.type='solid';});config={...config,doorMoves:false,reverseZone:false,reverseControls:false,lowGravity:false,fakeCheckpoint:false,fakeExit:false};}
@@ -856,6 +866,7 @@ function startPlaying() { resetLevel(1); }
       showToast(reason==='fall'?'THE FLOOR WINS':'YOU DIED. VERY SURPRISING.',900);
     }
     function nextLevel() {
+      if(!state.flawlessAwarded && state.deathsThisLevel===0) { state.skipTokens++; state.flawlessAwarded=true; saveProgress(); updateSkillsPanel(); showToast('FLAWLESS CLEAR! +1 SKIP LEVEL TOKEN',1900); }
       if(state.level===100||state.level>=TOTAL_LEVELS) {
         finishGame(); return;
       }
@@ -1090,6 +1101,7 @@ function startPlaying() { resetLevel(1); }
     }
     window.addEventListener('keydown',e=>{
       if(waitingForBind){e.preventDefault();if(e.key==='Escape'){waitingForBind=null;$('keybindStatus').textContent='Key assignment cancelled.';return;}if(e.key.length===1||e.key.startsWith('Arrow')||e.key===' '){keybinds[waitingForBind]=e.key===' '?' ':e.key.toLowerCase();saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Saved '+waitingForBind.toUpperCase()+'.';waitingForBind=null;}return;}
+      if(waitingForMouseBind&&e.key==='Escape'){waitingForMouseBind=null;$('keybindStatus').textContent='Mouse assignment cancelled.';return;}
       if(e.target && (e.target.matches('input,textarea,select')||e.target.isContentEditable))return;
       const k=e.key.toLowerCase();
       if(['arrowleft','arrowright','arrowup','arrowdown',' ','w','a','s','d'].includes(k))e.preventDefault();
@@ -1116,7 +1128,10 @@ function startPlaying() { resetLevel(1); }
     $('creditsReplay').addEventListener('click',()=>{ $('creditsScreen').classList.add('hidden');state.endingPortal=false;startGame(1); });
     $('creditsMenu').addEventListener('click',()=>{ $('creditsScreen').classList.add('hidden');state.endingPortal=false;state.screen='menu';$('menuScreen').classList.remove('hidden');updateHud(); });
     $('mobileShoot').addEventListener('pointerdown',e=>{e.preventDefault();shootBossArrow();});
-    canvas.addEventListener('pointerdown',e=>{if(state.screen==='game'&&state.bossPhase&&e.pointerType==='mouse'){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W,my=(e.clientY-rect.top)/rect.height*H;shootBossArrow(mx,my);}});
+    canvas.addEventListener('pointerdown',e=>{if(state.screen!=='game'||e.pointerType!=='mouse')return;if(e.button===mouseBindings.jump)setKey('jump',true);if(e.button===mouseBindings.shield)beginPlayerShield();if(e.button===mouseBindings.shoot&&state.bossPhase){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width*W,my=(e.clientY-rect.top)/rect.height*H;shootBossArrow(mx,my);}});
+    window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'){if(e.button===mouseBindings.jump)setKey('jump',false);if(e.button===mouseBindings.shield)endPlayerShield();}});
+    canvas.addEventListener('contextmenu',e=>e.preventDefault());
+    window.addEventListener('mousedown',e=>{if(!waitingForMouseBind)return;e.preventDefault();mouseBindings[waitingForMouseBind]=e.button;const label=waitingForMouseBind.toUpperCase();waitingForMouseBind=null;saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Saved mouse binding for '+label+'.';});
     $('replayButton').addEventListener('click',()=>startGame(1));
     $('completeLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Choose from all 200 unlocked levels. Go cause more trouble.'));
     $('menuLevels').addEventListener('click',()=>openModal('LEVEL SELECT','Only levels you have reached are unlocked. No promises about fairness.'));
@@ -1125,8 +1140,10 @@ function startPlaying() { resetLevel(1); }
     $('codeTop').addEventListener('click',openCodePanel);
     $('settingsTop').addEventListener('click',()=>showModalPanel('settings','SETTINGS','Game preferences and control options.'));
     $('openKeybinds').addEventListener('click',openKeybinds);
-    document.querySelectorAll('.bind-key').forEach(b=>b.addEventListener('click',()=>{waitingForBind=b.dataset.bind;$('keybindStatus').textContent='Press a key for '+waitingForBind.toUpperCase()+' (Esc cancels).';}));
-    $('resetKeybinds').addEventListener('click',()=>{keybinds={...DEFAULT_KEYBINDS};saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Default keybinds restored.';});
+    $('skillsTop').addEventListener('click',openSkills); $('useSkipSkill').addEventListener('click',useSkipSkill);
+    document.querySelectorAll('.bind-key').forEach(b=>b.addEventListener('click',()=>{waitingForBind=b.dataset.bind;waitingForMouseBind=null;$('keybindStatus').textContent='Press a key for '+waitingForBind.toUpperCase()+' (Esc cancels).';}));
+    document.querySelectorAll('.mouse-bind').forEach(b=>b.addEventListener('click',()=>{waitingForMouseBind=b.dataset.mousebind;waitingForBind=null;$('keybindStatus').textContent='Click a mouse button for '+waitingForMouseBind.toUpperCase()+' (Esc cancels).';}));
+    $('resetKeybinds').addEventListener('click',()=>{keybinds={...DEFAULT_KEYBINDS};mouseBindings={...DEFAULT_MOUSE_BINDS};saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Default keyboard and mouse bindings restored.';});
     $('submitCode').addEventListener('click',submitSecretCode);
     $('secretCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitSecretCode(); });
     $('modalClose').addEventListener('click',closeModal);
