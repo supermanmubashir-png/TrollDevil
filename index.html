@@ -92,6 +92,11 @@
     .theme-choice.active { border:2px solid var(--gold); box-shadow:0 0 0 2px #ffffff16; }
     .theme-note { text-align:center; }
     .code-panel { margin:18px 0 10px; text-align:left; }
+    .keybind-panel { margin:16px 0; text-align:left; }
+    .keybind-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .keybind-list > div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; border:1px solid var(--line); background:#10101a; font-size:10px; }
+    .bind-key { min-width:54px; border-color:var(--gold); color:var(--gold); }
+    .pc-controls-hint { display:inline-flex; align-items:center; color:#e8e0ff; font-size:clamp(8px,.85vw,10px); white-space:nowrap; padding:0 5px; }
     .code-panel label { display:block; margin-bottom:8px; color:var(--gold); font-size:10px; letter-spacing:2px; }
     .code-row { display:flex; gap:8px; }
     .code-row input { flex:1; min-width:0; padding:12px; border:1px solid var(--line); background:#090910; color:#fff; font:12px var(--pixel); }
@@ -190,10 +195,10 @@
       .touch-btn.jump { width:60px; }
     }
     @media (min-width: 641px) and (min-height: 600px) {
-      .shell { width: min(1080px, calc(100vw - 36px), calc((100vh - 270px) * 1.7778)); }
+      .shell { width:100vw; max-width:none; height:100dvh; }
     }
     @media (max-width: 640px) {
-      body { padding: 6px; align-items: start; }
+      body { padding: 0; align-items: start; }
       .shell { width: 100%; }
       .topbar { margin-bottom: 8px; }
       .brand { gap: 8px; }
@@ -242,6 +247,18 @@
     #installHelp strong { color:#ffca67; }
     @media (max-height:520px) { .install-copy { top:3vh; gap:6px; } .install-icon { width:58px; height:58px; } .install-title { font-size:clamp(26px,6vh,42px); } .install-desc { font-size:10px; } #installButton { top:75%; min-height:48px; } #installCounter { bottom:2vh; } #installHelp { display:none; } }
 
+  /* Final adaptive viewport overrides: preserve the 16:9 game image and use wide-screen space for themed side ambience, never stretch the canvas. */
+    html,body{width:100%;height:100%;min-height:100%;overflow:hidden;}
+    body{padding:0;display:block;}
+    .shell{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh;display:block!important;padding:0!important;}
+    .topbar{display:none!important;}
+    .cabinet{width:100%;height:100%;min-height:0;border:0;display:flex;flex-direction:column;}
+    .stage{position:relative;flex:1 1 auto;width:100%;height:100%;min-height:0;aspect-ratio:auto;background:radial-gradient(ellipse at center,#29213b 0%,#10101b 65%,#080810 100%);overflow:hidden;}
+    .stage canvas{display:block;width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;}
+    .controls{position:absolute;left:0;right:0;bottom:0;z-index:6;}
+    .pc-controls-hint{display:inline-flex;}
+    @media (min-aspect-ratio:2/1){.stage{background:radial-gradient(ellipse at center,#3b2a4c 0%,#1a1728 42%,#090910 100%);}.game-head{left:18px;}.controls{padding-left:clamp(20px,4vw,70px);padding-right:clamp(20px,4vw,70px);}}
+    @media (max-width:760px){.pc-controls-hint{display:none;}}
   </style>
   <script>
     (() => {
@@ -324,10 +341,12 @@
             <h2 id="modalTitle">LEVEL SELECT</h2>
             <p id="modalText">Pick a level. The game promises nothing.</p>
             <div class="level-grid" id="levelGrid"></div>
+            <div class="keybind-panel hidden" id="keybindPanel"><p>Choose a control, then press the key you want to assign.</p><div class="keybind-list"><div><span>MOVE LEFT</span><button class="tool-btn bind-key" data-bind="left" type="button">A</button></div><div><span>MOVE RIGHT</span><button class="tool-btn bind-key" data-bind="right" type="button">D</button></div><div><span>JUMP</span><button class="tool-btn bind-key" data-bind="jump" type="button">W</button></div><div><span>MOVE DOWN</span><button class="tool-btn bind-key" data-bind="down" type="button">S</button></div></div><p id="keybindStatus" aria-live="polite">Default keys: A / D / W / S. Arrow keys remain available.</p><button class="tool-btn" id="resetKeybinds" type="button">RESET DEFAULTS</button></div>
             <div class="theme-panel hidden" id="themePanel">
               <div class="theme-grid" id="themeGrid"></div>
               <p class="theme-note" id="themeNote">Choose the colour of your suffering.</p>
             </div>
+            <div class="keybind-panel hidden" id="keybindPanel"><p>Choose a control, then press the key you want to assign.</p><div class="keybind-list"><div><span>MOVE LEFT</span><button class="tool-btn bind-key" data-bind="left" type="button">A</button></div><div><span>MOVE RIGHT</span><button class="tool-btn bind-key" data-bind="right" type="button">D</button></div><div><span>JUMP</span><button class="tool-btn bind-key" data-bind="jump" type="button">W</button></div><div><span>MOVE DOWN</span><button class="tool-btn bind-key" data-bind="down" type="button">S</button></div></div><p id="keybindStatus" aria-live="polite">Default keys: A / D / W / S. Arrow keys remain available.</p><button class="tool-btn" id="resetKeybinds" type="button">RESET DEFAULTS</button></div>
             <div class="code-panel hidden" id="codePanel">
               <label for="secretCode">ENTER SECRET CODE</label>
               <div class="code-row">
@@ -361,6 +380,8 @@
         <button class="tool-btn" id="levelsTop" type="button">LEVELS</button>
         <button class="tool-btn" id="themesTop" type="button">THEMES</button>
         <button class="tool-btn" id="codeTop" type="button">CODE</button>
+        <button class="tool-btn" id="keybindTop" type="button">KEYBINDS</button>
+        <span class="pc-controls-hint">PC: A/D MOVE · W/SPACE JUMP · P PAUSE</span>
         <button class="tool-btn" id="soundTop" type="button" aria-pressed="false">SOUND: OFF</button>
         <button class="tool-btn" id="pauseButton" type="button">PAUSE</button>
         <button class="tool-btn" id="restartButton" type="button">RESTART</button>
@@ -447,6 +468,7 @@
       levelClock:0, fakeWin:false, fakeWinUsed:false, fakeWinTimer:0, finishHold:0, cameraShake:0,
       world:0, levelName:'', soundContext:null, lastJump:false, deathsThisLevel:0, theme:'inferno',
       reverseWasActive:false, lastEvilEvent:0,
+      sixtySeven:false,
       bossPhase:0, bossHp:0, bossMaxHp:0, bossX:760, bossY:300, bossW:120, bossH:130,
       bossAttackTimer:0, bossProjectiles:[], bossHitCooldown:0, bossTransitionTimer:0,
       bossFlash:0, bossOriginX:760, bossOrbs:[], bossArrows:[], bossDefeated:false, bowCooldown:0, devMode:false,
@@ -547,6 +569,7 @@
       $('levelGrid').classList.toggle('hidden',panel!=='levels');
       $('themePanel').classList.toggle('hidden',panel!=='themes');
       $('codePanel').classList.toggle('hidden',panel!=='code');
+      $('keybindPanel').classList.toggle('hidden',panel!=='keybinds');
       $('modal').classList.remove('hidden');
     }
     function openModal(title,text) {
@@ -582,6 +605,13 @@
       applyTheme(state.theme,false);
       showModalPanel('themes','EVIL THEMES','Every colour changes the arena and the entire game mood.');
     }
+    function openKeybinds() { renderKeybinds(); $('keybindStatus').textContent='Choose a control, then press the key you want to assign.'; showModalPanel('keybinds','CUSTOM KEYBINDS','Set the keyboard controls to keys that feel comfortable.'); }
+    const DEFAULT_KEYBINDS={left:'a',right:'d',jump:'w',down:'s'};
+    let keybinds={...DEFAULT_KEYBINDS};
+    let waitingForBind=null;
+    function renderKeybinds(){document.querySelectorAll('.bind-key').forEach(b=>{b.textContent=(keybinds[b.dataset.bind]||DEFAULT_KEYBINDS[b.dataset.bind]).toUpperCase();});}
+    function saveKeybinds(){try{localStorage.setItem('trollDevilKeybinds',JSON.stringify(keybinds));}catch(e){}}
+    function loadKeybinds(){try{const saved=JSON.parse(localStorage.getItem('trollDevilKeybinds')||'{}');for(const k of Object.keys(DEFAULT_KEYBINDS)){if(typeof saved[k]==='string'&&saved[k].length===1)keybinds[k]=saved[k].toLowerCase();}}catch(e){}renderKeybinds();}
     function openCodePanel() {
       $('secretCode').value=''; $('codeStatus').textContent='Some codes are best left undiscovered.';
       showModalPanel('code','SECRET CODE','Enter a code. The narrator definitely does not know any.');
@@ -589,7 +619,15 @@
     }
     function submitSecretCode() {
       const code=$('secretCode').value.trim().toLowerCase();
-      if(code==='hack1879') {
+      if(code==='hack187') {
+        state.unlocked=TOTAL_LEVELS; saveProgress(); updateHud();
+        $('codeStatus').textContent='ALL 200 LEVELS UNLOCKED. No other cheats or abilities were changed.';
+        $('codeStatus').style.color='var(--mint)'; showToast('ALL 200 LEVELS UNLOCKED',1800); beep(740,.16,'triangle');
+      } else if(code==='67') {
+        state.sixtySeven=!state.sixtySeven; document.documentElement.classList.toggle('mode-67',state.sixtySeven);
+        $('codeStatus').textContent=state.sixtySeven?'67 MODE ACTIVATED — 67s everywhere!':'67 MODE DISABLED.';
+        $('codeStatus').style.color='var(--gold)'; showToast(state.sixtySeven?'67 MODE ACTIVATED':'67 MODE DISABLED',1800); beep(670,.16,'square');
+      } else if(code==='hack1879') {
         state.unlocked=TOTAL_LEVELS; state.devMode=!state.devMode; saveProgress(); updateHud();
         if(state.screen==='game'&&!state.bossPhase){state.hazards=[];state.fakeCheckpoint=null;state.platforms.forEach(pl=>{pl.type='solid';pl.gone=false;pl.collapsing=0;});config={...config,doorMoves:false,reverseZone:false,reverseControls:false,lowGravity:false,fakeCheckpoint:false,fakeExit:false};}
         $('codeStatus').textContent=state.devMode?'DEVIL FREE MODE ON: trolls removed, flight enabled. Enter hack1879 again to turn it off.':'DEVIL FREE MODE OFF. Trolls return on the next level.';
@@ -919,6 +957,7 @@ function startPlaying() { resetLevel(1); }
       ctx.fillStyle=pal.far;
       for(let i=0;i<9;i++) {const x=i*125-15;const h=90+((i*43+state.world*17)%90);ctx.fillRect(x,470-h,90,h);ctx.fillRect(x+16,470-h-13,20,13);}
       ctx.fillStyle='#ffffff0b'; for(let i=0;i<5;i++) ctx.fillRect(i*215,0,1,H);
+      if(state.sixtySeven){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffcf67';ctx.font='bold 28px Courier New';for(let x=35;x<W;x+=185)for(let y=105;y<H-65;y+=155)ctx.fillText('67',x,y);ctx.restore();}
       // Decorative eyes in the dark, because why not.
       for(let i=0;i<4;i++){const x=100+i*245,y=130+(i%2)*75;ctx.fillStyle='#ff627033';ctx.fillRect(x,y,8,3);ctx.fillRect(x+13,y,8,3);}
     }
@@ -1024,6 +1063,7 @@ function startPlaying() { resetLevel(1); }
       // Level banner.
       ctx.fillStyle='#0008';ctx.fillRect(12,12,196,34);ctx.fillStyle='#fff';ctx.font='bold 14px Courier New';
       ctx.fillText(state.bossPhase?'BOSS ROUND':'LEVEL '+String(state.level).padStart(2,'0'),22,34);
+      if(state.sixtySeven){ctx.fillStyle='#ffcf67';ctx.font='bold 17px Courier New';ctx.fillText('67',W-48,35);}
       ctx.fillStyle='#ffffff99';ctx.font='10px Courier New';
       ctx.fillText(state.bossPhase?(state.bossStage===2?'THE VOID EMPEROR':'THE REGENERATION DEVIL'):(state.devMode?'DEVIL FREE MODE':WORLD_NAMES[config.world]+' · '+(SYSTEMS[config.world]?.theme||'')),218,33);
       if(state.devMode&&!state.bossPhase&&state.screen==='game'){ctx.fillStyle='#65ffe0';ctx.font='bold 12px Courier New';ctx.fillText('FLIGHT MODE · NO TROLLS',22,52);}
@@ -1045,16 +1085,18 @@ function startPlaying() { resetLevel(1); }
       if(key==='jump'){if(value&&!state.keys.jump)state.jumpQueued=true;state.keys.jump=value;}
     }
     window.addEventListener('keydown',e=>{
+      if(waitingForBind){e.preventDefault();if(e.key==='Escape'){waitingForBind=null;$('keybindStatus').textContent='Key assignment cancelled.';return;}if(e.key.length===1||e.key.startsWith('Arrow')||e.key===' '){keybinds[waitingForBind]=e.key===' '?' ':e.key.toLowerCase();saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Saved '+waitingForBind.toUpperCase()+'.';waitingForBind=null;}return;}
+      if(e.target && (e.target.matches('input,textarea,select')||e.target.isContentEditable))return;
       const k=e.key.toLowerCase();
       if(['arrowleft','arrowright','arrowup','arrowdown',' ','w','a','s','d'].includes(k))e.preventDefault();
-      if(k==='arrowleft'||k==='a')setKey('left',true);
-      if(k==='arrowright'||k==='d')setKey('right',true);
-      if(k==='arrowup'||k==='w'||k===' ')setKey('jump',true);
-      if(k==='arrowdown'||k==='s')setKey('down',true);
+      if(k==='arrowleft'||k===keybinds.left)setKey('left',true);
+      if(k==='arrowright'||k===keybinds.right)setKey('right',true);
+      if(k==='arrowup'||k===keybinds.jump||k===' ')setKey('jump',true);
+      if(k==='arrowdown'||k===keybinds.down)setKey('down',true);
       if((k==='p'||k==='escape')&&state.screen==='game')togglePause();
       if(k==='r')restartLevel();
     });
-    window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')setKey('left',false);if(k==='arrowright'||k==='d')setKey('right',false);if(k==='arrowup'||k==='w'||k===' ')setKey('jump',false);if(k==='arrowdown'||k==='s')setKey('down',false);});
+    window.addEventListener('keyup',e=>{if(e.target&&(e.target.matches('input,textarea,select')||e.target.isContentEditable))return;const k=e.key.toLowerCase();if(k==='arrowleft'||k===keybinds.left)setKey('left',false);if(k==='arrowright'||k===keybinds.right)setKey('right',false);if(k==='arrowup'||k===keybinds.jump||k===' ')setKey('jump',false);if(k==='arrowdown'||k===keybinds.down)setKey('down',false);});
     document.querySelectorAll('.touch-btn[data-key]').forEach(btn=>{
       const key=btn.dataset.key;
       btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);setKey(key,true);});
@@ -1077,6 +1119,9 @@ function startPlaying() { resetLevel(1); }
     $('levelsTop').addEventListener('click',()=>openModal('LEVEL SELECT','Choose any unlocked level. The later ones are probably a mistake.'));
     $('themesTop').addEventListener('click',openThemes);
     $('codeTop').addEventListener('click',openCodePanel);
+    $('keybindTop').addEventListener('click',openKeybinds);
+    document.querySelectorAll('.bind-key').forEach(b=>b.addEventListener('click',()=>{waitingForBind=b.dataset.bind;$('keybindStatus').textContent='Press a key for '+waitingForBind.toUpperCase()+' (Esc cancels).';}));
+    $('resetKeybinds').addEventListener('click',()=>{keybinds={...DEFAULT_KEYBINDS};saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Default keybinds restored.';});
     $('submitCode').addEventListener('click',submitSecretCode);
     $('secretCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitSecretCode(); });
     $('modalClose').addEventListener('click',closeModal);
@@ -1096,6 +1141,7 @@ function startPlaying() { resetLevel(1); }
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.screen==='game'&&!state.paused)togglePause();});
 
     loadProgress();
+    loadKeybinds();
     config=levelConfig(1);
     // Keep the title screen art alive before the first run.
     state.screen='menu';state.running=false;
