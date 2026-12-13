@@ -92,6 +92,9 @@
     .theme-choice.active { border:2px solid var(--gold); box-shadow:0 0 0 2px #ffffff16; }
     .theme-note { text-align:center; }
     .code-panel { margin:18px 0 10px; text-align:left; }
+    .settings-panel { margin:16px 0; text-align:left; }
+    .settings-panel h3 { color:var(--gold); letter-spacing:2px; font-size:12px; }
+    .settings-panel .tool-btn { margin-top:8px; }
     .keybind-panel { margin:16px 0; text-align:left; }
     .keybind-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
     .keybind-list > div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; border:1px solid var(--line); background:#10101a; font-size:10px; }
@@ -341,6 +344,7 @@
             <h2 id="modalTitle">LEVEL SELECT</h2>
             <p id="modalText">Pick a level. The game promises nothing.</p>
             <div class="level-grid" id="levelGrid"></div>
+            <div class="settings-panel hidden" id="settingsPanel"><h3>GAME SETTINGS</h3><p>Customize your controls and gameplay preferences.</p><button class="tool-btn" id="openKeybinds" type="button">CUSTOM KEYBINDS</button></div>
             <div class="keybind-panel hidden" id="keybindPanel"><p>Choose a control, then press the key you want to assign.</p><div class="keybind-list"><div><span>MOVE LEFT</span><button class="tool-btn bind-key" data-bind="left" type="button">A</button></div><div><span>MOVE RIGHT</span><button class="tool-btn bind-key" data-bind="right" type="button">D</button></div><div><span>JUMP</span><button class="tool-btn bind-key" data-bind="jump" type="button">W</button></div><div><span>MOVE DOWN</span><button class="tool-btn bind-key" data-bind="down" type="button">S</button></div></div><p id="keybindStatus" aria-live="polite">Default keys: A / D / W / S. Arrow keys remain available.</p><button class="tool-btn" id="resetKeybinds" type="button">RESET DEFAULTS</button></div>
             <div class="theme-panel hidden" id="themePanel">
               <div class="theme-grid" id="themeGrid"></div>
@@ -379,8 +383,8 @@
         <button class="tool-btn" id="levelsTop" type="button">LEVELS</button>
         <button class="tool-btn" id="themesTop" type="button">THEMES</button>
         <button class="tool-btn" id="codeTop" type="button">CODE</button>
-        <button class="tool-btn" id="keybindTop" type="button">KEYBINDS</button>
         <span class="pc-controls-hint">PC: A/D MOVE · W/SPACE JUMP · P PAUSE</span>
+        <button class="tool-btn" id="settingsTop" type="button">SETTINGS</button>
         <button class="tool-btn" id="soundTop" type="button" aria-pressed="false">SOUND: OFF</button>
         <button class="tool-btn" id="pauseButton" type="button">PAUSE</button>
         <button class="tool-btn" id="restartButton" type="button">RESTART</button>
@@ -569,6 +573,7 @@
       $('themePanel').classList.toggle('hidden',panel!=='themes');
       $('codePanel').classList.toggle('hidden',panel!=='code');
       $('keybindPanel').classList.toggle('hidden',panel!=='keybinds');
+      $('settingsPanel').classList.toggle('hidden',panel!=='settings');
       $('modal').classList.remove('hidden');
     }
     function openModal(title,text) {
@@ -1118,7 +1123,8 @@ function startPlaying() { resetLevel(1); }
     $('levelsTop').addEventListener('click',()=>openModal('LEVEL SELECT','Choose any unlocked level. The later ones are probably a mistake.'));
     $('themesTop').addEventListener('click',openThemes);
     $('codeTop').addEventListener('click',openCodePanel);
-    $('keybindTop').addEventListener('click',openKeybinds);
+    $('settingsTop').addEventListener('click',()=>showModalPanel('settings','SETTINGS','Game preferences and control options.'));
+    $('openKeybinds').addEventListener('click',openKeybinds);
     document.querySelectorAll('.bind-key').forEach(b=>b.addEventListener('click',()=>{waitingForBind=b.dataset.bind;$('keybindStatus').textContent='Press a key for '+waitingForBind.toUpperCase()+' (Esc cancels).';}));
     $('resetKeybinds').addEventListener('click',()=>{keybinds={...DEFAULT_KEYBINDS};saveKeybinds();renderKeybinds();$('keybindStatus').textContent='Default keybinds restored.';});
     $('submitCode').addEventListener('click',submitSecretCode);
